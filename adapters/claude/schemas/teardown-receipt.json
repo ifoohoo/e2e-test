@@ -1,5 +1,6 @@
 {
   "$id": "e2e-test/teardown-receipt/v1",
+  "description": "测试执行结束或异常中断后的环境清理回执，证明浏览器进程、临时配置目录与副作用已完成回收。",
   "type": "object",
   "required": [
     "planDigest",

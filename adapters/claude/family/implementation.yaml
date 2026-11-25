@@ -7,7 +7,7 @@ documentKind: v2-implementation
 schemaVersion: 2
 
 familyImplementationId: io.github.mzdbxqh.e2e-test
-version: 0.2.1
+version: 0.2.2
 pluginId: e2e-test
 
 implements:
@@ -42,7 +42,7 @@ bundle:
     - schemas
     - stages
     - workers
-  treeDigest: sha256:fb4f75fb0bced95ccb75fa11e394a211f0f689dff58e33467371ddac4f3ba9e8
+  treeDigest: sha256:93485cc38fa09c3a44f0d07471d2721d0ecdec9e73c21aa01cf2a1510d5e0297
 hostSupport:
   codex:
     available: true
@@ -55,5 +55,5 @@ lifecycle:
   channel: stable
 
 conformance:
-  deterministicAttestation: sha256:d2d39d8c814003e167676f41220986c60f2111459adf83c4f3ed9ce182ce4c74
+  deterministicAttestation: sha256:1a34e6e130be792843fa4269569c639296f10543d48eac791e2d08c2aaff2206
   behaviorQualification: conformance/behavior-qualification.json

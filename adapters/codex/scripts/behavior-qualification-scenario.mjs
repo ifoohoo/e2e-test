@@ -1,4 +1,5 @@
 #!/usr/bin/env node
+// @feature F05
 
 /**
  * 安装包内的确定性行为资格场景执行器。

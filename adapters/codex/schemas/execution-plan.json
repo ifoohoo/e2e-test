@@ -1,5 +1,6 @@
 {
   "$id": "e2e-test/execution-plan/v1",
+  "description": "真实浏览器或测试执行器的运行计划契约，明确目标命令、环境变量、网络策略、超时与证据目录。",
   "type": "object",
   "required": [
     "planId",

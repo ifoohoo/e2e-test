@@ -2,6 +2,7 @@
   "$schema": "http://json-schema.org/draft-07/schema#",
   "$id": "e2e-test/implementation-commit-preview/v1",
   "title": "ImplementationCommitPreview",
+  "description": "测试代码实现阶段的零写入预览清单，汇总待写入测试文件、补丁差异与前置审阅状态。",
   "type": "object",
   "required": [
     "contract",
@@ -16,8 +17,13 @@
   ],
   "additionalProperties": false,
   "properties": {
-    "contract": { "const": "e2e-test/implementation-commit-preview/v1" },
-    "commitPreviewId": { "type": "string", "minLength": 1 },
+    "contract": {
+      "const": "e2e-test/implementation-commit-preview/v1"
+    },
+    "commitPreviewId": {
+      "type": "string",
+      "minLength": 1
+    },
     "planDigest": {
       "type": "string",
       "pattern": "^sha256:[a-f0-9]{64}$"
@@ -46,38 +52,84 @@
         ],
         "additionalProperties": false,
         "properties": {
-          "caseId": { "type": "string", "minLength": 1 },
-          "file": { "type": "string", "minLength": 1 },
-          "change": { "enum": ["create", "update"] },
+          "caseId": {
+            "type": "string",
+            "minLength": 1
+          },
+          "file": {
+            "type": "string",
+            "minLength": 1
+          },
+          "change": {
+            "enum": [
+              "create",
+              "update"
+            ]
+          },
           "beforeDigest": {
             "anyOf": [
-              { "type": "null" },
-              { "type": "string", "pattern": "^sha256:[a-f0-9]{64}$" }
+              {
+                "type": "null"
+              },
+              {
+                "type": "string",
+                "pattern": "^sha256:[a-f0-9]{64}$"
+              }
             ]
           },
           "afterDigest": {
             "type": "string",
             "pattern": "^sha256:[a-f0-9]{64}$"
           },
-          "source": { "type": "string", "minLength": 1, "maxLength": 524288 },
-          "diff": { "type": "string", "minLength": 1, "maxLength": 1048576 }
+          "source": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 524288
+          },
+          "diff": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 1048576
+          }
         }
       }
     },
-    "bindingManifest": { "type": "object" },
+    "bindingManifest": {
+      "type": "object"
+    },
     "validationPlan": {
       "type": "array",
       "minItems": 3,
       "items": {
         "type": "object",
-        "required": ["kind", "tool", "args"],
+        "required": [
+          "kind",
+          "tool",
+          "args"
+        ],
         "additionalProperties": false,
         "properties": {
-          "kind": { "enum": ["format", "typecheck", "syntax", "collect"] },
-          "tool": { "enum": ["prettier", "tsc", "node", "playwright"] },
+          "kind": {
+            "enum": [
+              "format",
+              "typecheck",
+              "syntax",
+              "collect"
+            ]
+          },
+          "tool": {
+            "enum": [
+              "prettier",
+              "tsc",
+              "node",
+              "playwright"
+            ]
+          },
           "args": {
             "type": "array",
-            "items": { "type": "string" }
+            "items": {
+              "type": "string"
+            }
           }
         }
       }

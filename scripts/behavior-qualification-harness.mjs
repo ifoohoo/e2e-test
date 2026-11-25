@@ -1,4 +1,5 @@
 #!/usr/bin/env node
+// @feature F05
 
 /**
  * 已安装候选包的 Codex / Claude Code 双宿主行为资格验证器。

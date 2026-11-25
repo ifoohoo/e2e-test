@@ -1,5 +1,6 @@
 {
   "$id": "e2e-test/canonical-result/v1",
+  "description": "端到端测试运行完成后的规范化结果信封，统一承载用例执行状态、证据摘要与资源审计结论。",
   "type": "object",
   "required": [
     "resultId",

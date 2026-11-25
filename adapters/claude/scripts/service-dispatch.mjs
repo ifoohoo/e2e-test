@@ -1,4 +1,5 @@
 #!/usr/bin/env node
+// @feature F01
 
 /**
  * service-dispatch.mjs

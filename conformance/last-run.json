@@ -1,9 +1,9 @@
 {
   "schemaVersion": 1,
   "status": "PASS",
-  "bundleDigest": "sha256:57f01142c0050be22efaa5ed46e7f13ab18d4a9bd8a594ce43bec8f2b1d7496f",
+  "bundleDigest": "sha256:a89dbcb6c814c9f4be6b43888d7084dccd613a09227e198c820f4a51004586d8",
   "attestation": {
-    "digest": "sha256:4a78420b39e209d900051432ace3c6170005d2ac4756a5c4edb08217757d1b13",
+    "digest": "sha256:541930fcd590e9f208ec0102ea513509b6e4be48a4806c88a413e378f2548e85",
     "checkCount": 92
   }
 }

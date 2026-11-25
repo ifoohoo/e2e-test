@@ -2,6 +2,7 @@
 name: e2e-test-stage-design
 description: 仅供 E2E author 内部编排把候选设计成 E2E 八维测试矩阵；不是用户入口。
 ---
+<!-- @feature F02 -->
 
 # Design 内部工序
 

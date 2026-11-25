@@ -1,4 +1,5 @@
 #!/usr/bin/env node
+// @feature F01
 
 /**
  * E2E Test family unified service entry.
@@ -29,6 +30,25 @@ import { loadCapabilityCatalog, projectCapabilitiesForHelp } from './lib/capabil
 const pluginRoot = realpathSync(join(import.meta.dirname, '..'));
 const require = createRequire(join(pluginRoot, 'package.json'));
 const args = process.argv.slice(2);
+
+if (args.includes('--help') || args.includes('-h')) {
+  process.stdout.write(`e2e-test 技能族统一服务执行入口
+
+用法:
+  node scripts/service-runner.mjs --request <request.json> [--json]
+  node scripts/service-runner.mjs --help | -h
+
+选项:
+  --request <path>   必填，包含 service/host/projectRoot 等字段的请求 JSON 文件路径
+  --json             以两空格缩进格式输出结构化 JSON 结果
+  --help, -h         输出本帮助说明并退出 0
+
+支持内核服务:
+  help（始终只读可用）、default（意图路由）、author、review、repair（默认 NOT_ENABLED，须显式 v2-binding 启用）
+  注：实验性浏览器扩展 e2e-test-implement / e2e-test-execute 通过 browser-extension-runner.mjs 在显式 ExtensionBinding 下执行。\n`);
+  process.exit(0);
+}
+
 const requestIndex = args.indexOf('--request');
 const requestPath = requestIndex >= 0 ? args[requestIndex + 1] : null;
 const jsonMode = args.includes('--json');
@@ -446,7 +466,7 @@ async function tryLoadRegistry() {
 }
 
 function isRegistryApiCompatible(api, version) {
-  return /^0\.2\./.test(version || '') &&
+  return /^0\.[23]\./.test(version || '') &&
     REQUIRED_REGISTRY_API.every(name => typeof api?.[name] === 'function');
 }
 

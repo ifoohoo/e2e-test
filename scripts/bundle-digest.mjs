@@ -1,4 +1,5 @@
 #!/usr/bin/env node
+// @feature F04
 
 /**
  * Registry 权威 bundle observation facade。

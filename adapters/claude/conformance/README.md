@@ -26,4 +26,4 @@ behavior qualification 需要在目标宿主（Codex/Claude）中实际运行，
 5. repair 只修复 safe finding
 6. fail closed 边界
 
-当前状态：NOT_RUN（需要目标宿主环境）。
+当前状态：双宿主（`codex` 与 `claude-code`）26 项协议级行为检查已在受控模拟宿主 `fake-behavior-host 1.0.0` 下通过（见 `behavior-qualification.json`，`qualificationStatus: QUALIFIED`）；真实大模型宿主实机行为资格仍待在目标宿主环境中另行独立验证。

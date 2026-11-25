@@ -1,4 +1,5 @@
 #!/usr/bin/env node
+// @feature F04
 
 /**
  * build-adapters.mjs
@@ -50,6 +51,11 @@ const skipProofCheck = process.argv.includes('--skip-proof-check');
 
 // 读取 package.json 获取版本等信息
 const pkg = JSON.parse(readFileSync(join(pluginRoot, 'package.json'), 'utf8'));
+const expectedAuthor = '广州市风荷科技有限公司';
+
+if (pkg.author !== expectedAuthor) {
+  throw new Error(`package.json author must be ${expectedAuthor}`);
+}
 
 function collectSkillDirs(dir) {
   const results = [];
@@ -78,8 +84,23 @@ function generateClaudePluginJson() {
     version: pkg.version,
     description: pkg.description,
     author: {
-      name: 'ifoohoo',
-      url: 'https://github.com/ifoohoo',
+      name: pkg.author,
+    },
+    license: pkg.license,
+    keywords: pkg.keywords || [],
+    skills: './skills/',
+  }, null, 2) + '\n';
+}
+
+function generateCodexPluginJson() {
+  const rootCodexPlugin = JSON.parse(readFileSync(join(pluginRoot, '.codex-plugin', 'plugin.json'), 'utf8'));
+  return JSON.stringify({
+    ...rootCodexPlugin,
+    name: pkg.name,
+    version: pkg.version,
+    description: pkg.description,
+    author: {
+      name: pkg.author,
     },
     license: pkg.license,
     keywords: pkg.keywords || [],
@@ -381,6 +402,27 @@ if (isCheck) {
   writeFileSync(claudePluginFile, claudePluginJson);
 }
 
+// 生成 Codex adapter plugin.json
+const codexPluginJson = generateCodexPluginJson();
+const codexPluginDir = join(adaptersDir, 'codex', '.codex-plugin');
+const codexPluginFile = join(codexPluginDir, 'plugin.json');
+
+if (isCheck) {
+  try {
+    const existing = readFileSync(codexPluginFile, 'utf8');
+    if (existing !== codexPluginJson) {
+      console.error('DRIFT: adapters/codex/.codex-plugin/plugin.json');
+      driftDetected = true;
+    }
+  } catch {
+    console.error('MISSING: adapters/codex/.codex-plugin/plugin.json');
+    driftDetected = true;
+  }
+} else {
+  mkdirSync(codexPluginDir, { recursive: true });
+  writeFileSync(codexPluginFile, codexPluginJson);
+}
+
 // Post-build: compute correct treeDigest per adapter (each adapter is a separate canonical root)
 // The adapter's scripts/ dir has fewer files than root, so the bundle digest differs.
 const adapterTreeDigests = {};
@@ -508,6 +550,6 @@ if (isCheck) {
     console.log('Adapter check passed. No drift detected.');
   }
 } else {
-  const fileCount = skills.length * adapterTypes.length + scriptsToSync.length * adapterTypes.length + adapterTypes.length + 1;
+  const fileCount = skills.length * adapterTypes.length + scriptsToSync.length * adapterTypes.length + adapterTypes.length + 2;
   console.log(`Built ${fileCount} adapter files.`);
 }

@@ -1,32 +1,32 @@
 ---
 name: e2e-test-execute
-description: E2E 浏览器 execute 技能。通过 browser-extension-runner.mjs 运行真实 Playwright 测试并生成规范执行结果。
+description: 实验性 E2E 浏览器测试执行技能。在显式 ExtensionBinding 下通过 browser-extension-runner.mjs 运行真实 Chromium 测试并产出规范执行结果。
 ---
+<!-- @feature F03 -->
 
-# e2e-test-execute
+# `e2e-test-execute` 浏览器测试执行技能（实验性）
 
-## 触发条件
+## 触发时机
 
-用户请求运行已实现的 Playwright 浏览器测试、执行浏览器自动化测试、或明确使用 `e2e-test-execute`。
+当用户要求在真实浏览器中运行已生成的 Playwright 端到端测试、核收可审计执行证据，或显式调用 `e2e-test-execute` 时加载本技能。
 
-## 执行顺序
+## 标准执行步骤
 
-1. 从 `SKILL.md` 路径向上两级解析 `PLUGIN_ROOT`。
-2. 根据用户授权准备 request JSON，运行
-   `node "$PLUGIN_ROOT/scripts/browser-extension-runner.mjs" --request <request.json> --json`。
-   runner 在同一次调用中完成输入验证与 M5 内核组合。
-3. request 最小字段：
-   - `action`: `"execute.preview"`（预览）或 `"execute.run"`（执行）
-   - `projectRoot`: 隔离项目绝对路径
-   - `binding`: 完整 `ExtensionBinding`，包含 `extensionId`、`service`、`enabled`、`status` 等
-   - `inputs`: M5 内核所需输入（commitResult、baseURL、allowlist 等）
-4. `execute.preview` 返回零写入预览，展示执行计划。
-5. 向用户展示预览并取得明确执行授权后，才以 `execute.run` 再次调用。
-6. 缺少 projectRoot、ExtensionBinding、inputs 等关键输入时，返回 `BLOCKED`。
+1. 从当前 `SKILL.md` 路径向上回溯两级解析 `PLUGIN_ROOT`。
+2. 根据用户授权构造请求 JSON，运行：
+   ```bash
+   node "$PLUGIN_ROOT/scripts/browser-extension-runner.mjs" --request <request.json> --json
+   ```
+3. 请求最小必填字段：
+   - `action`：`"execute.preview"`（冻结执行计划预览）或 `"execute.run"`（启动真实测试）
+   - `projectRoot`：目标项目绝对路径
+   - `binding`：面向执行服务的完整 `ExtensionBinding`
+   - `inputs`：执行内核所需参数（已提交实现绑定、`baseURL`、允许外连白名单等）
+4. 先运行 `execute.preview` 生成零写入执行计划预览；向用户展示计划并获得明确执行授权后，再运行 `execute.run`。缺少关键输入或扩展未启用时返回 `BLOCKED`。
 
-## Session 模式
+## 跨动作会话模式（`--session`）
 
-当需要跨动作信任链（如 implement.commit → execute.preview → execute.run）时，使用 session 模式：
+需要串联代码提交与真实浏览器执行时，在同一会话进程中按序传入 JSON 行：
 
 ```bash
 node "$PLUGIN_ROOT/scripts/browser-extension-runner.mjs" --session --json << 'EOF'
@@ -37,26 +37,15 @@ node "$PLUGIN_ROOT/scripts/browser-extension-runner.mjs" --session --json << 'EO
 EOF
 ```
 
-Session 模式在同一进程中维护 WeakMap 受信对象，确保：
-- execute.preview 只能消费同一 session 中 implement.commit 返回的真实 commitResult
-- session 外注入的 commitResult 会被拒绝（返回 `M5_PLAN_COMMIT_UNTRUSTED`）
-- execute.run 需要回传精确 planDigest 作为执行授权确认
+会话模式确保 `execute.preview` 仅接受同一会话内真实提交的 `commitResult`（会话外注入一律返回 `M5_PLAN_COMMIT_UNTRUSTED`），且 `execute.run` 必须回传精确匹配的 `planDigest`。
 
-## 当前边界
+## 权限与安全红线
 
-- **execute.preview**：需要同一 session 中的真实 commitResult，调用 M5 prepareExecutionPlan
-- **execute.run**：需要同一 session 中的 planDigest，使用真实 Chromium 执行宿主运行 Playwright 测试并返回 canonical result
+- 默认 `NOT_ENABLED`：执行前强制校验 `ExtensionBinding`、冻结的浏览器通道与版本号、网络允许列表以及 `cgroup`/进程树资源预算。
+- 严禁绕过 `browser-extension-runner.mjs` 直接调用底层执行器；`0 tests run`、未授权网络外连、证据残缺或子进程清理失败一律失败关闭。
 
-## 权限
+## 输出约定
 
-- 默认预览：execute 先输出预览，用户确认后才执行。
-- 只有用户明确授权且 binding 有效时才能执行测试。
-- 执行前验证 ExtensionBinding、service 匹配和 binding 状态。
-- 不复制 M4/M5 内核的业务实现。
-- 不允许直接调用 M4/M5 内部模块绕过 runner。
-
-## 输出合同
-
-- 预览完成：`EXECUTE_PREVIEW_READY` + 执行计划预览；项目零写入。
-- 执行成功：`EXECUTION_SUCCEEDED` + canonical result。
-- `BLOCKED`：输入验证失败或权限不足。
+- 计划就绪：`EXECUTE_PREVIEW_READY` + 冻结执行计划预览（零项目写入）。
+- 执行成功：`EXECUTION_SUCCEEDED` + 含退出码、报告引用、网络审计、资源事实、浏览器身份与清理收据的规范结果（`canonical-result`）。
+- 阻断：`BLOCKED`（绑定无效、策略违规或权限不足）。

@@ -1,4 +1,5 @@
 #!/usr/bin/env node
+// @feature F05
 import { createHash } from 'node:crypto';
 import { existsSync, mkdirSync, readFileSync, readdirSync, writeFileSync } from 'node:fs';
 import { basename, join, resolve } from 'node:path';

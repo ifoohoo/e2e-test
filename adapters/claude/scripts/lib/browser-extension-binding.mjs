@@ -19,13 +19,14 @@
 
 import { realpathSync } from 'node:fs';
 import { resolve } from 'node:path';
+import { fileURLToPath } from 'node:url';
 import { stableDigest } from './digest.mjs';
 import { validateSchema } from './schema-validation.mjs';
 
 const EXTENSION_CONTRACT_REVISION = 'e2e-test/browser-productization-delta@4';
 
 const CANDIDATE_ROOT = resolve(
-  import.meta.dirname ?? new URL('.', import.meta.url).pathname,
+  import.meta.dirname ?? fileURLToPath(new URL('.', import.meta.url)),
   '../..',
 );
 

@@ -1,4 +1,5 @@
 #!/usr/bin/env node
+// @feature F06
 
 /**
  * E2E 技能族真实性发布门。

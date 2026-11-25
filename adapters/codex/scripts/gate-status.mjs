@@ -1,4 +1,5 @@
 #!/usr/bin/env node
+// @feature F06
 
 /**
  * gate-status.mjs
@@ -8,7 +9,8 @@
  *
  * 用法:
  *   node scripts/gate-status.mjs [--json]
- *   node scripts/gate-status.mjs --service <help|default|author|review|repair> [--json]
+ *   node scripts/gate-status.mjs --service <help|default|author|review|repair|implement|execute> [--json]
+ *   node scripts/gate-status.mjs --help | -h
  *
  * --service help   : 退出 0，输出完整 Gate 状态
  * --service 其他   : 退出非零（如未绑定），输出 fail-closed 结构化状态
@@ -23,6 +25,22 @@ import { diagnoseExternalRoots } from './lib/precondition-diagnostics.mjs';
 
 const pluginRoot = join(import.meta.dirname, '..');
 const args = process.argv.slice(2);
+
+if (args.includes('--help') || args.includes('-h')) {
+  console.log(`e2e-test Gate 状态与服务就绪度只读诊断 CLI
+
+用法:
+  node scripts/gate-status.mjs [--json]
+  node scripts/gate-status.mjs --service <help|default|author|review|repair|implement|execute> [--json]
+  node scripts/gate-status.mjs --help | -h
+
+选项:
+  --json               以机器可读 JSON 格式输出完整 Gate B 状态与实验性浏览器扩展状态
+  --service <name>     检查单项服务或扩展状态（help 始终退出 0；未绑定服务退出非零并返回 NOT_ENABLED）
+  --help, -h           输出本帮助说明并退出 0`);
+  process.exit(0);
+}
+
 const jsonMode = args.includes('--json');
 const serviceIdx = args.indexOf('--service');
 const service = serviceIdx !== -1 ? args[serviceIdx + 1] : null;
@@ -51,7 +69,10 @@ const lifecycleMaturity = implementationText.match(/^\s*maturity:\s*(\S+)\s*$/m)
 const stablePolicyViolation = lifecycleMaturity === 'stable' && stableBlocked(findingCapability.manifest);
 
 // ─── 检查结构文件存在性（skills、schemas、references、fixtures）───
-const allSkillsPresent = ['e2e-test-help', 'e2e-test', 'e2e-test-author', 'e2e-test-review', 'e2e-test-repair'].every(s => {
+const KERNEL_SKILLS = ['e2e-test-help', 'e2e-test', 'e2e-test-author', 'e2e-test-review', 'e2e-test-repair'];
+const EXTENSION_SKILLS = ['e2e-test-implement', 'e2e-test-execute'];
+const ALL_FAMILY_SKILLS = [...KERNEL_SKILLS, ...EXTENSION_SKILLS];
+const allSkillsPresent = ALL_FAMILY_SKILLS.every(s => {
   try { statSync(join(pluginRoot, 'skills', s, 'SKILL.md')); return true; } catch { return false; }
 });
 
@@ -71,12 +92,22 @@ try { statSync(join(pluginRoot, 'fixtures')); fixtureStatus = 'present'; } catch
 // ─── 确定服务状态（从内核派生，非硬编码）───
 function deriveServiceStatus(serviceName) {
   if (serviceName === 'help') {
-    return { status: 'available', behavior: 'read-only-diagnostic' };
+    return { status: 'available', maturity: 'stable', behavior: 'read-only-diagnostic' };
+  }
+  if (serviceName === 'implement' || serviceName === 'execute') {
+    return {
+      status: 'fail-closed',
+      maturity: 'experimental',
+      extensionId: `artifact.e2e-test.browser.${serviceName}`,
+      requires: 'ExtensionBinding',
+      reason: 'NOT_ENABLED',
+      message: '实验性浏览器扩展默认 NOT_ENABLED，需在目标项目中配置显式 ExtensionBinding 后经 browser-extension-runner.mjs 调用。',
+    };
   }
   if (kernelStatus.familyEnablement.status !== 'enabled') {
-    return { status: 'fail-closed', reason: 'NOT_ENABLED', message: 'provider 已安装但未启用。请通过项目显式 binding 启用。使用 e2e-test-help 查看状态。' };
+    return { status: 'fail-closed', maturity: 'stable', reason: 'NOT_ENABLED', message: 'provider 已安装但未启用。请通过项目显式 binding 启用。使用 e2e-test-help 查看状态。' };
   }
-  return { status: 'available', behavior: 'registry-bound' };
+  return { status: 'available', maturity: 'stable', behavior: 'registry-bound' };
 }
 
 // Gate passed: 所有基础结构存在 + conformance 通过 + behavior qualification 合格
@@ -94,6 +125,8 @@ const SERVICE_KEY_MAP = {
   author: 'e2e-test-author',
   review: 'e2e-test-review',
   repair: 'e2e-test-repair',
+  implement: 'e2e-test-implement',
+  execute: 'e2e-test-execute',
 };
 const serviceResponses = {};
 for (const [shortName, fullKey] of Object.entries(SERVICE_KEY_MAP)) {
@@ -103,7 +136,7 @@ for (const [shortName, fullKey] of Object.entries(SERVICE_KEY_MAP)) {
 // ─── --service 模式 ───
 if (service) {
   if (!serviceResponses[service]) {
-    console.error(`Unknown service: ${service}. Valid: help, default, author, review, repair`);
+    console.error(`Unknown service: ${service}. Valid: help, default, author, review, repair, implement, execute`);
     process.exit(1);
   }
 
@@ -111,10 +144,10 @@ if (service) {
   if (jsonMode) {
     console.log(JSON.stringify(response, null, 2));
   } else {
-    console.log(`Service: ${response.service || service}`);
-    console.log(`Status: ${response.status}`);
-    if (response.reason) console.log(`Reason: ${response.reason}`);
-    if (response.message) console.log(`Message: ${response.message}`);
+    console.log(`服务名称：${response.service || service}`);
+    console.log(`当前状态：${response.status}`);
+    if (response.reason) console.log(`阻断原因：${response.reason}`);
+    if (response.message) console.log(`处理建议：${response.message}`);
   }
 
   if (service !== 'help') {
@@ -137,12 +170,16 @@ const status = {
     bundleMatch: kernelStatus.providerInstallation.bundleMatch,
   },
   skills: Object.fromEntries(
-    ['e2e-test-help', 'e2e-test', 'e2e-test-author', 'e2e-test-review', 'e2e-test-repair'].map(s => {
+    ALL_FAMILY_SKILLS.map(s => {
       let st = 'missing';
       try { statSync(join(pluginRoot, 'skills', s, 'SKILL.md')); st = 'present'; } catch {}
       return [s, st];
     })
   ),
+  extensions: {
+    'e2e-test-implement': serviceResponses.implement,
+    'e2e-test-execute': serviceResponses.execute,
+  },
   adapters: Object.fromEntries(
     ['codex', 'claude'].map(h => {
       let st = 'missing';
@@ -213,31 +250,32 @@ const status = {
 if (jsonMode) {
   console.log(JSON.stringify(status, null, 2));
 } else {
-  console.log(`E2E Test Skill Family v${status.version} (Gate ${status.gate})`);
-  console.log(`Gate B Passed: ${status.gatePassed}`);
+  console.log(`e2e-test 专业技能族 v${status.version}（Gate ${status.gate} 状态报告）`);
+  console.log(`Gate B 基础门禁通过：${status.gatePassed ? '是' : '否'}`);
   console.log();
-  console.log(`Artifact Contract: ${status.contracts.artifact.id}`);
-  console.log(`  revision: ${status.contracts.artifact.revisionDigest}`);
-  console.log(`Family API: ${status.contracts.familyApi.id}`);
-  console.log(`  revision: ${status.contracts.familyApi.revisionDigest}`);
+  console.log(`制品契约（Artifact Contract）：${status.contracts.artifact.id}`);
+  console.log(`  修订摘要：${status.contracts.artifact.revisionDigest}`);
+  console.log(`技能族 API（Family API）：${status.contracts.familyApi.id}`);
+  console.log(`  修订摘要：${status.contracts.familyApi.revisionDigest}`);
   console.log();
-  console.log('Skills:');
+  console.log('技能文件状态：');
   for (const [name, s] of Object.entries(status.skills)) {
-    console.log(`  ${name}: ${s}`);
+    console.log(`  ${name}：${s}`);
   }
   console.log();
-  console.log('Services:');
+  console.log('服务与扩展可用状态：');
   for (const [name, svc] of Object.entries(status.services)) {
-    console.log(`  ${name}: ${svc.status}${svc.behavior ? ` (${svc.behavior})` : ''}`);
+    const detail = svc.behavior || (svc.maturity === 'experimental' ? `experimental, 需 ${svc.requires}` : svc.maturity);
+    console.log(`  ${name}：${svc.status}${detail ? `（${detail}）` : ''}`);
   }
   console.log();
-  console.log(`Default Enabled: ${status.defaultEnabled}`);
-  console.log(`Registry Bound: ${status.registry.bound}`);
-  console.log(`Conformance: ${status.conformance.deterministic}${status.conformance.preconditionBlocked ? ' (BLOCKED_HONEST: external root preconditions missing)' : ''}`);
+  console.log(`默认启用状态：${status.defaultEnabled}`);
+  console.log(`注册表已绑定：${status.registry.bound}`);
+  console.log(`确定性符合性：${status.conformance.deterministic}${status.conformance.preconditionBlocked ? '（诚实阻断：缺少外部协同仓库前置环境变量）' : ''}`);
   for (const p of status.conformance.preconditions) {
-    console.log(`  ${p.status === 'present' ? '✓' : '⊘'} ${p.root}: ${p.status} [${p.resolutionSource}]`);
+    console.log(`  ${p.status === 'present' ? '✓' : '⊘'} ${p.root}：${p.status} [${p.resolutionSource}]`);
   }
-  console.log(`Behavior Qualification: ${status.conformance.behaviorQualification}`);
-  console.log(`Method Forward Qualification: ${status.conformance.methodForwardQualification}`);
-  console.log(`Release Artifact Certification: ${status.conformance.releaseArtifactCertification}`);
+  console.log(`双宿主操作资格（operationalQualification）：${status.conformance.operationalQualification}`);
+  console.log(`方法前向资格（methodForwardQualification）：${status.conformance.methodForwardQualification}`);
+  console.log(`发布制品认证（releaseArtifactCertification）：${status.conformance.releaseArtifactCertification}`);
 }

@@ -2,6 +2,7 @@
 name: e2e-test-stage-reconcile
 description: 仅供 E2E author/review 内部编排把制品包、实现、runner inventory 与执行证据调和为 proof 五态；不是用户入口。
 ---
+<!-- @feature F03 -->
 
 # Reconcile 内部工序
 

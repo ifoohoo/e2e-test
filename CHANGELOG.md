@@ -1,5 +1,13 @@
 # Changelog
 
+## 0.2.2 (2026-11-25) — stable
+
+### 多宿主清单对齐、安装指引修正与诊断入口完善
+
+- **Antigravity 安装命令修正**：`README.zh-CN.md`、`README.md` 与 `INSTALL.md` 统一改为克隆公开仓 `https://github.com/ifoohoo/e2e-test.git` 后直接复制仓库目录本身。
+- **多宿主清单与包边界统一**：统一 `package.json`、`plugin.json`、`.claude-plugin/plugin.json`、`.codex-plugin/plugin.json` 描述口径（核心稳定，浏览器扩展实验性），由 `build-adapters.mjs` 确定性同步 `adapters/codex/.codex-plugin/plugin.json`，并将 `package.json` 设为 `"private": true`。
+- **实验性扩展可见性与命令行帮助**：在 `skills/e2e-test/SKILL.md` 路由表与 `scripts/gate-status.mjs` 补齐 `e2e-test-implement` 和 `e2e-test-execute` 实验性扩展状态，并为 `gate-status.mjs` 与 `service-runner.mjs` 补齐 `--help` / `-h` 零副作用输出（退出码 `0`）。
+
 ## 0.2.1 (2026-08-02) — stable
 
 ### Git marketplace 运行时依赖闭包

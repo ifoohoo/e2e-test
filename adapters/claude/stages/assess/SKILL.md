@@ -2,6 +2,7 @@
 name: e2e-test-stage-assess
 description: 仅供 E2E author 内部编排执行候选判定和测试层下沉，产出 candidate-assessment DTO；不是用户入口。
 ---
+<!-- @feature F02 -->
 
 # Assess 内部工序
 

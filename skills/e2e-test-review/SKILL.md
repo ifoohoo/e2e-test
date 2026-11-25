@@ -1,57 +1,55 @@
 ---
 name: e2e-test-review
-description: E2E 规格审阅技能。通过 service-runner.mjs 完成 Registry preflight 与业务 dispatch。
+description: E2E 规格审阅技能。通过 service-runner.mjs 完成注册表预检，依据十二条稳定规则输出结构化审阅报告。
 ---
+<!-- @feature F01 -->
 
-# e2e-test-review
+# `e2e-test-review` 规格审阅技能
 
-## 触发条件
+## 触发时机
 
-用户请求审阅 E2E 规格、检查 E2E 制品质量、或明确使用 `e2e-test-review`。
+当用户要求审阅既有端到端测试规格、核查 `artifact.e2e-test@1` 制品质量，或显式调用 `e2e-test-review` 时加载本技能。
 
-## 必读资源
+## 必读参考资料
 
-- `references/findings-catalog.md` — E2E-F-001 至 E2E-F-012 稳定规则
-- `references/methodology.md` — E2E 方法论
-- `schemas/review-result.json` — Review Result schema
-- `schemas/stage-result.json` — stage result 信封
+- `references/findings-catalog.md` — `E2E-F-001` 至 `E2E-F-012` 十二条稳定审阅规则
+- `references/methodology.md` — E2E 规格方法论八项原则
+- `schemas/review-result.json` — 结构化审阅报告 Schema
+- `schemas/stage-result.json` — 工序结果信封 Schema
 
-## 执行顺序
+## 标准执行步骤
 
-1. 从 `SKILL.md` 路径向上两级解析 `PLUGIN_ROOT`。
-2. 准备含 host、exact family binding、installation/project facts 与 `write-review-result` 授权的 request JSON，运行
-   `node "$PLUGIN_ROOT/scripts/service-runner.mjs" --request <request.json> --json`。
-   service-runner 在同一次调用中完成 Registry preflight 与业务 dispatch。
-3. request 最小字段：
-   - `service`: `"review"`
-   - `host`: `"codex"` 或 `"claude-code"`
-   - `projectRoot`: 隔离项目绝对路径
-   - `binding`/`installation`/`projectFacts`: 使用 Registry/Assistant producer 的完整证据，同 author
-   - `authorization`: `{ sideEffectBudget: "write-review-result", granted: true }`
-   - `inputArtifact`: 待审阅制品相对路径
-   - `output`（可选）: Review Result 输出路径，需在 writeSet 中
-4. 成功必须检查 `REVIEW_COMPLETE` 且 `runLock.filesystemReverified: true`。
-5. 业务 dispatch 执行：
+1. 从当前 `SKILL.md` 路径向上回溯两级解析 `PLUGIN_ROOT`。
+2. 构造含宿主标识、精确整族绑定、项目事实与 `write-review-result` 授权的请求 JSON，运行：
+   ```bash
+   node "$PLUGIN_ROOT/scripts/service-runner.mjs" --request <request.json> --json
    ```
-   contract-validate → semantic-review (Finding 生成)
-   ```
-6. review-core 对制品执行结构校验与 Finding 生成。
+3. 请求最小必填字段：
+   - `service`：`"review"`；`host`：`"codex"` 或 `"claude-code"`；`projectRoot`：目标项目绝对路径
+   - `binding` / `installation` / `projectFacts`：由注册表与助手生成的完整有效证据
+   - `authorization`：`{ sideEffectBudget: "write-review-result", granted: true }`
+   - `inputArtifact`：待审阅规格制品相对路径；`output`（可选）：审阅报告输出相对路径（须位于 `writeSet` 内）
+4. 业务分发依次执行 `contract-validate → semantic-review`，合并确定性规则检查与通用语义检测结果。
+5. 终态必须核验 `REVIEW_COMPLETE` 且 `runLock.filesystemReverified: true`，并按下方报告模板向用户呈现清晰结论。
 
-## 权限
+## 权限与识别能力边界
 
-- 对输入制品只读；即使选择 stdout-only，Registry 仍按 Family API 的 `write-review-result` 服务上限授权。
-- 只消费 `artifact.e2e-test@1` 制品。
-- 不复制 `flow-architect` 或 `glaf4-test` 的审阅方法。
-- 不允许直接调用 stage 脚本绕过 service-runner。
+- **输入严格只读**：严禁修改被审阅制品；仅消费符合 `artifact.e2e-test@1` 的制品，严禁绕过 `service-runner.mjs` 直接调用内部脚本。
+- **唯一能力事实源**：审阅规则状态以 `assets/finding-capability-manifest.json` 为准。确定性规则覆盖异常恢复缺失（`E2E-F-004`）、判定标准不可观察或无时延（`E2E-F-005`）、清理与补偿缺失（`E2E-F-007`）、运行器绑定失配（`E2E-F-008`）、证据合同不足（`E2E-F-009`）、证明陈旧（`E2E-F-012`）等；`E2E-F-002`、`E2E-F-006`、`E2E-F-010` 已实现基于八维矩阵的通用语义检测器与结构化审阅数据包（均属 `business-decision`，需人工决策，在完成真实双宿主前向盲评前不宣称为确定性稳定通过）。
 
-## 输出合同
+## 面向用户的规格审阅报告模板
 
-- 成功：`REVIEW_COMPLETE` + schema-valid Review Result JSON，含 findings、severity、repairability。
-- `NEEDS_INPUT`：制品缺少必要字段，无法审阅。
-- `BLOCKED`：未启用或权限不足。
-- 负例稳定产生指定 `E2E-F-*` finding。
+```markdown
+## E2E 规格审阅报告（`<inputArtifact>`）
 
-## 特殊识别能力
+- **审阅状态**：`REVIEW_COMPLETE`（契约校验：`<valid|invalid>`，文件系统复验：`true`）
+- **发现汇总**：共 `<total>` 项（高危 `<high>` ｜ 中危 `<medium>` ｜ 可自动安全修复 `<safeFixCount>` ｜ 需业务决策 `<businessDecisionCount>`）
 
-- 当前确定性实现包括：只有 happy path（E2E-F-004）、不可观察 oracle（E2E-F-005）、无中断清理（E2E-F-007）、runner ignore/unscoped（E2E-F-008）、证据缺失（E2E-F-009）、陈旧 proof（E2E-F-012）等；以 `assets/finding-capability-manifest.json` 为唯一能力事实。
-- E2E-F-002、E2E-F-006、E2E-F-010 现为 `implemented`：通用语义 detector 基于八维矩阵判定，不按 fixture 名称硬编码，产出结构化 reviewer packet；尚未通过前向 6+6+6 资格，不得宣称已稳定识别或 deterministic；修复需人工决策，无安全自动修复。
+### 问题明细
+| 规则编号 | 严重度 | 关联用例/字段 | 问题描述与实际偏差 | 可修复性 | 修复建议 |
+|---|---|---|---|---|---|
+| `<E2E-F-XXX>` | `<severity>` | `<case_id>` | `<actual vs expected>` | `<safe-fix / business-decision / out-of-scope>` | `<suggestion>` |
+
+### 下一步建议
+- `safe-fix` 类问题可直接调用 `e2e-test-repair` 生成零写入修复预览；`business-decision` 类问题请先确认业务取舍后再补充修改。
+```

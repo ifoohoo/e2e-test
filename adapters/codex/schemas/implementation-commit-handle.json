@@ -2,6 +2,7 @@
   "$schema": "http://json-schema.org/draft-07/schema#",
   "$id": "e2e-test/implementation-commit-handle/v1",
   "title": "ImplementationCommitHandle",
+  "description": "测试代码实现落盘专用的一次性提交句柄契约，绑定预览摘要、随机密钥哈希与目标写集。",
   "type": "object",
   "required": [
     "contract",
@@ -20,9 +21,16 @@
   ],
   "additionalProperties": false,
   "properties": {
-    "contract": { "const": "e2e-test/implementation-commit-handle/v1" },
-    "handleId": { "type": "string", "minLength": 1 },
-    "service": { "const": "implement" },
+    "contract": {
+      "const": "e2e-test/implementation-commit-handle/v1"
+    },
+    "handleId": {
+      "type": "string",
+      "minLength": 1
+    },
+    "service": {
+      "const": "implement"
+    },
     "projectDigest": {
       "type": "string",
       "pattern": "^sha256:[a-f0-9]{64}$"
@@ -39,21 +47,41 @@
       "type": "string",
       "pattern": "^sha256:[a-f0-9]{64}$"
     },
-    "issuedAt": { "type": "integer", "minimum": 0 },
-    "expiry": { "type": "integer", "minimum": 1 },
-    "oneTime": { "const": true },
+    "issuedAt": {
+      "type": "integer",
+      "minimum": 0
+    },
+    "expiry": {
+      "type": "integer",
+      "minimum": 1
+    },
+    "oneTime": {
+      "const": true
+    },
     "secretDigest": {
       "type": "string",
       "pattern": "^sha256:[a-f0-9]{64}$"
     },
     "signature": {
       "type": "object",
-      "required": ["algorithm", "keyId", "mac"],
+      "required": [
+        "algorithm",
+        "keyId",
+        "mac"
+      ],
       "additionalProperties": false,
       "properties": {
-        "algorithm": { "const": "HMAC-SHA256" },
-        "keyId": { "type": "string", "minLength": 1 },
-        "mac": { "type": "string", "pattern": "^[a-f0-9]{64}$" }
+        "algorithm": {
+          "const": "HMAC-SHA256"
+        },
+        "keyId": {
+          "type": "string",
+          "minLength": 1
+        },
+        "mac": {
+          "type": "string",
+          "pattern": "^[a-f0-9]{64}$"
+        }
       }
     },
     "handleDigest": {

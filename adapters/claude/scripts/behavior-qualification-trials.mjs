@@ -1,4 +1,5 @@
 #!/usr/bin/env node
+// @feature F05
 
 import { spawnSync } from 'node:child_process';
 import { mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';

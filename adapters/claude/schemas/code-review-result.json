@@ -2,6 +2,7 @@
   "$schema": "http://json-schema.org/draft-07/schema#",
   "$id": "e2e-test/code-review-result/v1",
   "title": "CodeReviewResult",
+  "description": "生成的端到端测试代码草稿的结构化审阅结论，核查真实判定准则、隔离清理及反模式违规。",
   "type": "object",
   "required": [
     "contract",
@@ -17,8 +18,13 @@
   ],
   "additionalProperties": false,
   "properties": {
-    "contract": { "const": "e2e-test/code-review-result/v1" },
-    "reviewId": { "type": "string", "minLength": 1 },
+    "contract": {
+      "const": "e2e-test/code-review-result/v1"
+    },
+    "reviewId": {
+      "type": "string",
+      "minLength": 1
+    },
     "planDigest": {
       "type": "string",
       "pattern": "^sha256:[a-f0-9]{64}$"
@@ -31,9 +37,21 @@
       "type": "string",
       "pattern": "^sha256:[a-f0-9]{64}$"
     },
-    "repairRound": { "type": "integer", "minimum": 0 },
-    "maxRepairRounds": { "type": "integer", "minimum": 0 },
-    "status": { "enum": ["PASS", "NEEDS_REPAIR", "BLOCKED"] },
+    "repairRound": {
+      "type": "integer",
+      "minimum": 0
+    },
+    "maxRepairRounds": {
+      "type": "integer",
+      "minimum": 0
+    },
+    "status": {
+      "enum": [
+        "PASS",
+        "NEEDS_REPAIR",
+        "BLOCKED"
+      ]
+    },
     "findings": {
       "type": "array",
       "items": {
@@ -49,12 +67,36 @@
         ],
         "additionalProperties": false,
         "properties": {
-          "findingId": { "type": "string", "minLength": 1 },
-          "caseId": { "type": "string", "minLength": 1 },
-          "code": { "type": "string", "pattern": "^[A-Z0-9_]+$" },
-          "severity": { "enum": ["high", "medium", "low"] },
-          "repairOwner": { "enum": ["test", "product", "environment"] },
-          "message": { "type": "string", "minLength": 1 },
+          "findingId": {
+            "type": "string",
+            "minLength": 1
+          },
+          "caseId": {
+            "type": "string",
+            "minLength": 1
+          },
+          "code": {
+            "type": "string",
+            "pattern": "^[A-Z0-9_]+$"
+          },
+          "severity": {
+            "enum": [
+              "high",
+              "medium",
+              "low"
+            ]
+          },
+          "repairOwner": {
+            "enum": [
+              "test",
+              "product",
+              "environment"
+            ]
+          },
+          "message": {
+            "type": "string",
+            "minLength": 1
+          },
           "evidenceDigest": {
             "type": "string",
             "pattern": "^sha256:[a-f0-9]{64}$"

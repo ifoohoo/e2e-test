@@ -1,57 +1,57 @@
-# E2E 测试规格方法论 v1
+# E2E 测试规格方法论
 
-## 原则
+## 核心原则
 
-### 1. Outside-in
+### 1. 由外向内（Outside-in）
 
-从 Actor、Goal、关键旅程和业务结果出发。不在 E2E 层测试内部实现细节。
+从业务角色（`Actor`）、业务目标（`Goal`）、核心用户旅程和外部可感知的业务结果出发设计测试，不在端到端测试层校验函数内部实现细节。
 
 ### 2. 风险驱动
 
-只选择跨边界、失败代价高、下层测试不能充分证明的路径。高风险路径必须有显式覆盖或结构化 waiver。
+只把跨越真实边界、失败代价高、且下层测试无法独立证明的路径纳入 E2E 矩阵。高风险异常与恢复路径必须具备显式用例覆盖，或附带经过审批的结构化豁免记录（`waiver`）。
 
-### 3. Specification by Example
+### 3. 实例驱动规格（Specification by Example）
 
-抽象验收条件必须落到具体可判定例子。没有可判定例子的 AC 不能进入 E2E 矩阵。
+抽象的验收条件必须落地为具体、可判定的业务实例；缺少可判定实例的验收条件不得进入 E2E 矩阵。
 
 ### 4. 最小充分路径
 
-明确哪些规则应下沉 unit/integration/contract。不在 E2E 层重复证明下层已充分覆盖的路径。
+明确区分哪些规则应下沉到单元（`unit`）、集成（`integration`）或契约（`contract`）测试，不在 E2E 层重复验证下层测试已经稳定证明的分支。
 
-### 5. 可观察性优先
+### 5. 业务可观察性优先
 
-oracle 面向用户或业务可观察结果，含允许时延和负面副作用。不依赖 CSS 选择器、函数调用栈或数据库内部行作为唯一 oracle。
+测试判定标准（`oracle`）必须面向用户或外部业务可观察结果，明确允许时延（`timeout_ms`）与禁止出现的负面副作用，不得把 CSS 选择器、内部调用栈或数据库私有表行当作唯一判定依据。
 
 ### 6. 隔离与可恢复
 
-身份、数据、环境、并发、重跑、清理、中断清理和补偿显式化。共享固定账号/数据且无并行隔离是不允许的。
+测试身份、测试数据、运行环境、并发策略、重复运行方案、正常清理、中断清理与副作用补偿必须逐项显式声明。严禁在无并行隔离缓解措施的情况下共享固定账号或固定测试数据。
 
 ### 7. 证据先行
 
-规格阶段声明 runner、trace/log/report 和证明条件。不事后补证据。
+在规格编写阶段即声明测试执行器（`runner`）、追踪日志/报告产出路径与证明成立条件，禁止执行后再临时拼凑证明标准。
 
 ### 8. 追溯闭环
 
-case 连接 feature/AC/scenario、实现候选和 proof 状态。无绑定的 case 是伪 E2E。
+每条用例必须完整串联来源特性/验收条件/业务场景、具体测试实现文件以及证明状态；缺少绑定的用例按无效 E2E 拦截。
 
-## 工作流拓扑
+## 八阶段工作流拓扑
 
 ```
 inspect → assess → design → compose → review-core → repair-core → reconcile → validate
 ```
 
-- **inspect**: 读取输入源（PRD、scenario、已有制品），提取业务上下文。
-- **assess**: 运行候选判定，筛选进入 E2E 的路径，记录下沉项。
-- **design**: 构建八维矩阵，为每个 case 填充所有维度。
-- **compose**: 确定性渲染为 artifact.e2e-test@1 制品。
-- **review-core**: 结构/contract/方法论审阅，输出 Review Result。
-- **repair-core**: 修复 safe-fix finding，业务选择返回 NEEDS_INPUT。
-- **reconcile**: proof 调和，绑定 runner、实现和证据。
-- **validate**: 最终 contract 校验和 gate 检查。
+- **inspect**：读取原始需求输入（PRD、特性、业务场景及项目事实），提取业务角色、目标与系统边界。
+- **assess**：执行候选路径判定，筛选准入 E2E 的路径并归档应下沉至下层测试的条目。
+- **design**：构建八维测试矩阵，补齐每条用例的全部八个维度。
+- **compose**：从八维矩阵确定性渲染标准 `artifact.e2e-test@1` Markdown 制品。
+- **review-core**：按结构契约与方法论规则独立审阅制品，产出结构化 `Review Result`。
+- **repair-core**：自动修复 `safe-fix` 类问题；遇到涉及业务取舍的问题时如实返回 `NEEDS_INPUT`。
+- **reconcile**：执行证明调和，核对执行器清单、具体测试实现文件与执行证据新鲜度。
+- **validate**：执行最终 Schema 契约校验与门禁收口检查。
 
 ## 阶段结果信封
 
-每个阶段输出标准化的 stage result envelope：
+每个阶段均输出标准化的阶段结果信封（`schemas/stage-result.json`）：
 
 ```json
 {
@@ -64,6 +64,6 @@ inspect → assess → design → compose → review-core → repair-core → re
 }
 ```
 
-## 方法独立性
+## 领域独立性
 
-本方法论不依赖 `flow-architect`、`glaf4-test` 或 `loop-agent` 的领域方法。所有候选判定、矩阵设计、审阅规则和 proof 调和均为 E2E 测试规格领域原创。
+本方法论独立于其他流程编排或通用评测技能族；候选判定、八维矩阵建模、问题清单审阅与证明调和规则均为端到端测试规格领域的原生契约。

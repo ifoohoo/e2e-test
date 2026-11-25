@@ -2,6 +2,7 @@
 name: e2e-test-stage-compose
 description: 仅供 E2E author 内部编排确定性投影八维矩阵并生成最小 E2E 制品包；不是用户入口。
 ---
+<!-- @feature F03 -->
 
 # Compose 内部工序
 

@@ -2,13 +2,34 @@
   "$schema": "http://json-schema.org/draft-07/schema#",
   "$id": "https://schemas.e2e-test.dev/behavior-host-receipt/v1",
   "title": "Behavior Host Receipt",
+  "description": "单次隔离宿主行为资格试验的结构化回执，记录宿主身份、调用参数、退出码与事件摘要。",
   "type": "object",
   "additionalProperties": false,
-  "required": ["status", "host", "scenarioResult", "scenarioDigest"],
+  "required": [
+    "status",
+    "host",
+    "scenarioResult",
+    "scenarioDigest"
+  ],
   "properties": {
-    "status": { "type": "string", "const": "HOST_SCENARIO_COMPLETE" },
-    "host": { "type": "string", "enum": ["codex", "claude-code"] },
-    "scenarioResult": { "type": "string", "pattern": "^qualification-results/(codex|claude-code)\\.json$" },
-    "scenarioDigest": { "type": "string", "pattern": "^sha256:[a-f0-9]{64}$" }
+    "status": {
+      "type": "string",
+      "const": "HOST_SCENARIO_COMPLETE"
+    },
+    "host": {
+      "type": "string",
+      "enum": [
+        "codex",
+        "claude-code"
+      ]
+    },
+    "scenarioResult": {
+      "type": "string",
+      "pattern": "^qualification-results/(codex|claude-code)\\.json$"
+    },
+    "scenarioDigest": {
+      "type": "string",
+      "pattern": "^sha256:[a-f0-9]{64}$"
+    }
   }
 }

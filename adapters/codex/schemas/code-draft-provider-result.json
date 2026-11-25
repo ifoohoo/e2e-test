@@ -2,8 +2,15 @@
   "$schema": "http://json-schema.org/draft-07/schema#",
   "$id": "e2e-test/code-draft-provider-result/v1",
   "title": "CodeDraftProviderResult",
+  "description": "测试代码草稿生成提供方的返回结果契约，包含逐用例生成的草稿文件及绑定元数据。",
   "type": "object",
-  "required": ["contract", "provider", "requestDigest", "drafts", "resultDigest"],
+  "required": [
+    "contract",
+    "provider",
+    "requestDigest",
+    "drafts",
+    "resultDigest"
+  ],
   "additionalProperties": false,
   "properties": {
     "contract": {
@@ -11,11 +18,22 @@
     },
     "provider": {
       "type": "object",
-      "required": ["id", "version"],
+      "required": [
+        "id",
+        "version"
+      ],
       "additionalProperties": false,
       "properties": {
-        "id": { "type": "string", "minLength": 1, "maxLength": 128 },
-        "version": { "type": "string", "minLength": 1, "maxLength": 128 }
+        "id": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128
+        },
+        "version": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128
+        }
       }
     },
     "requestDigest": {
@@ -38,17 +56,44 @@
         ],
         "additionalProperties": false,
         "properties": {
-          "caseId": { "type": "string", "minLength": 1 },
-          "file": { "type": "string", "minLength": 1 },
-          "title": { "type": "string", "minLength": 1 },
-          "source": { "type": "string", "minLength": 1, "maxLength": 524288 },
-          "locatorApproach": { "enum": ["role", "test-id"] },
+          "caseId": {
+            "type": "string",
+            "minLength": 1
+          },
+          "file": {
+            "type": "string",
+            "minLength": 1
+          },
+          "title": {
+            "type": "string",
+            "minLength": 1
+          },
+          "source": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 524288
+          },
+          "locatorApproach": {
+            "enum": [
+              "role",
+              "test-id"
+            ]
+          },
           "waitStrategy": {
             "type": "object",
-            "required": ["kind", "timeoutMs"],
+            "required": [
+              "kind",
+              "timeoutMs"
+            ],
             "additionalProperties": false,
             "properties": {
-              "kind": { "enum": ["poll", "event", "state"] },
+              "kind": {
+                "enum": [
+                  "poll",
+                  "event",
+                  "state"
+                ]
+              },
               "timeoutMs": {
                 "type": "integer",
                 "minimum": 1,
@@ -58,10 +103,14 @@
           },
           "retryPolicy": {
             "type": "object",
-            "required": ["max"],
+            "required": [
+              "max"
+            ],
             "additionalProperties": false,
             "properties": {
-              "max": { "const": 0 }
+              "max": {
+                "const": 0
+              }
             }
           }
         }

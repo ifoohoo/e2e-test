@@ -1,4 +1,5 @@
 #!/usr/bin/env node
+// @feature F05
 
 /**
  * behavior-qualification-runner.mjs

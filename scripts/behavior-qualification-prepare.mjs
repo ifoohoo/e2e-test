@@ -1,4 +1,5 @@
 #!/usr/bin/env node
+// @feature F05
 
 /** 为真实宿主行为资格准备不可变 fixtures 与 service-runner requests。 */
 

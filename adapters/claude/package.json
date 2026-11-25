@@ -1,10 +1,10 @@
 {
   "name": "e2e-test",
-  "version": "0.2.1",
-  "description": "E2E \u6d4b\u8bd5\u4e13\u4e1a\u6280\u80fd\u65cf \u2014 \u6846\u67b6\u4e2d\u7acb\u3001experimental \u7684 E2E \u89c4\u683c\u6280\u80fd\u65cf",
+  "version": "0.2.2",
+  "description": "E2E 测试专业技能族 — 框架中立的端到端测试规格编制、审阅、修复与证明对账；核心稳定，浏览器扩展实验性，默认 NOT_ENABLED。",
   "type": "module",
   "license": "Apache-2.0",
-  "author": "\u5e7f\u5dde\u5e02\u98ce\u8377\u79d1\u6280\u6709\u9650\u516c\u53f8",
+  "author": "广州市风荷科技有限公司",
   "contributors": [
     "mzdbxqh"
   ],
@@ -16,7 +16,7 @@
     "url": "https://github.com/ifoohoo/e2e-test/issues"
   },
   "homepage": "https://github.com/ifoohoo/e2e-test#readme",
-  "private": false,
+  "private": true,
   "packageManager": "pnpm@10.17.1",
   "engines": {
     "node": ">=22"
@@ -63,7 +63,8 @@
     "README.zh-CN.md",
     "CHANGELOG.md",
     "LICENSE",
-    "NOTICE"
+    "NOTICE",
+    "plugin.json"
   ],
   "dependencies": {
     "ajv": "^8.20.0",
@@ -71,7 +72,7 @@
     "typescript": "^5.8.3"
   },
   "peerDependencies": {
-    "agent-method-registry": ">=0.2.0 <0.3.0",
+    "agent-method-registry": ">=0.2.0 <0.4.0",
     "artifact-graph": ">=0.6.1"
   },
   "peerDependenciesMeta": {

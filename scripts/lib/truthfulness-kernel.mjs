@@ -197,7 +197,7 @@ function readInstalledPackageVersion(packageName) {
 }
 
 function isRegistryApiCompatible(api, version) {
-  return /^0\.2\./.test(version || '') &&
+  return /^0\.[23]\./.test(version || '') &&
     REQUIRED_REGISTRY_API.every(name => typeof api?.[name] === 'function');
 }
 

@@ -1,4 +1,5 @@
 #!/usr/bin/env node
+// @feature F04
 
 /**
  * build-runtime-deps.mjs

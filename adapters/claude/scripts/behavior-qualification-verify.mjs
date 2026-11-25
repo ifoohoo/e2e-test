@@ -1,4 +1,5 @@
 #!/usr/bin/env node
+// @feature F05
 
 /** 汇总真实宿主直接执行的 service-runner 结果并生成场景证据。 */
 

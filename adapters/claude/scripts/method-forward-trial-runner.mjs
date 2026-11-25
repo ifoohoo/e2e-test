@@ -1,4 +1,5 @@
 #!/usr/bin/env node
+// @feature F05
 
 /** 方法正向试验 prepare / run / verify 控制平面。 */
 
@@ -13,7 +14,7 @@ import {
   buildQualificationSubject, containsAbsolutePath, parseClaudeEvents, parseCodexEvents,
   snapshotTree, stableDigest,
 } from './lib/behavior-qualification.mjs';
-import { buildClaudeReceiptProjection, buildCodexReceiptProjection, normalizeHostReceipt } from './lib/codex-receipt-projection.mjs';
+import { buildCodexReceiptProjection, normalizeHostReceipt } from './lib/codex-receipt-projection.mjs';
 import { computeStageChainDigest } from './lib/run-root.mjs';
 import { validateStageResult } from './lib/stage-validation.mjs';
 import {
@@ -23,6 +24,19 @@ import {
 } from './lib/method-forward-trials.mjs';
 
 const pluginRoot = resolve(import.meta.dirname, '..');
+export const FORWARD_NO_TOOL_TIMEOUT_DEFAULT_MS = 300000;
+export const FORWARD_NO_TOOL_TIMEOUT_MIN_MS = 1000;
+export const FORWARD_NO_TOOL_TIMEOUT_MAX_MS = 600000;
+
+export function resolveNoToolTimeoutMs(raw) {
+  if (raw === undefined || raw === null || raw === '') return FORWARD_NO_TOOL_TIMEOUT_DEFAULT_MS;
+  const parsed = Number(raw);
+  if (!Number.isInteger(parsed) || parsed < FORWARD_NO_TOOL_TIMEOUT_MIN_MS || parsed > FORWARD_NO_TOOL_TIMEOUT_MAX_MS) {
+    throw coded('FORWARD_NO_TOOL_TIMEOUT_INVALID');
+  }
+  return parsed;
+}
+
 const argv = process.argv.slice(2);
 const action = argv[0];
 const value = flag => {
@@ -155,24 +169,19 @@ async function runTrial() {
   const launcherCommand = `./${plan.launcher.path}`;
   const receiptSchemaPath = join(pluginRoot, 'schemas', 'method-forward-host-receipt.json');
   const receiptValidators = createForwardValidators(pluginRoot);
-  // 面 A：两个宿主的结构化输出约束各自无法直接接受规范 receipt Schema 的某一部分
-  // （成功/失败互斥语义不得删除）。由 scripts 层从规范 Schema 确定性派生宿主投影，
-  // 宿主输出随后经规范 Schema 的 AJV 二次校验恢复全部严格判定；投影层只负责让宿主
-  // 能写出结构化输出，不裁决互斥：
+  // 面 A：Codex 的结构化输出约束无法直接接受规范 receipt Schema 的顶层 oneOf。
+  // scripts 层从规范 Schema 确定性派生 Codex 宿主投影，宿主输出随后经规范 Schema
+  // 的 AJV 二次校验恢复全部严格判定；投影层只负责让宿主能写出结构化输出，不裁决互斥：
   // - Codex --output-schema 不接受顶层 oneOf → 单对象投影（null 联合表达互有字段）；
-  // - Claude --json-schema 在失败路径拒绝 failure 序列化为 JSON 字符串（must be
-  //   object → 重试耗尽 → exit 1，控制平面拿不到结构化失败 receipt）→ 保留顶层互斥
-  //   oneOf、仅把失败分支 failure 放宽为 oneOf [object, string] 的投影。
+  // - Claude 不再使用 --json-schema/StructuredOutput。正式试验已反复证明模型可能虚构
+  //   value/schema 包装并在宿主内重试耗尽。Claude 最终响应改为普通 JSON 文本，由
+  //   控制平面直接解析并以同一规范 Schema 失败关闭，不接受 markdown 或非法形状。
   let hostReceiptSchemaPath = receiptSchemaPath;
   let hostReceiptProjectionDigest = null;
+  const hostReceiptSchemaDigest = stableDigest(JSON.parse(readFileSync(receiptSchemaPath, 'utf8')));
   if (plan.hostId === 'codex') {
     const projection = buildCodexReceiptProjection(JSON.parse(readFileSync(receiptSchemaPath, 'utf8')));
     hostReceiptSchemaPath = join(root, 'control', 'codex-output-projection.json');
-    writeFileSync(hostReceiptSchemaPath, `${JSON.stringify(projection, null, 2)}\n`, { mode: 0o600 });
-    hostReceiptProjectionDigest = stableDigest(projection);
-  } else if (plan.hostId === 'claude-code') {
-    const projection = buildClaudeReceiptProjection(JSON.parse(readFileSync(receiptSchemaPath, 'utf8')));
-    hostReceiptSchemaPath = join(root, 'control', 'claude-output-projection.json');
     writeFileSync(hostReceiptSchemaPath, `${JSON.stringify(projection, null, 2)}\n`, { mode: 0o600 });
     hostReceiptProjectionDigest = stableDigest(projection);
   }
@@ -196,7 +205,7 @@ async function runTrial() {
   });
   const hostArgs = plan.hostId === 'codex'
     ? buildCodexArgs({ receiptSchemaPath: hostReceiptSchemaPath, projectRoot: local.projectRoot, workRoot: local.workRoot, prompt })
-    : buildClaudeArgs({ prompt, receiptSchemaPath: hostReceiptSchemaPath, projectRoot: local.projectRoot, skillPaths, schemaPaths, stageInputsPath, driverCommand: launcherCommand, workRoot: local.workRoot, environment: env });
+    : buildClaudeArgs({ prompt, projectRoot: local.projectRoot, skillPaths, schemaPaths, stageInputsPath, driverCommand: launcherCommand, workRoot: local.workRoot, environment: env });
   const invocationCore = {
     hostId: plan.hostId,
     executableDigest: digestFile(local.hostCommand),
@@ -211,8 +220,9 @@ async function runTrial() {
   // R27 杠杆 2：异步 spawn + 看门狗行动强制。
   // 看门狗检测长时间无工具产出（无 Write/无有效输出），确定性失败关闭——
   // 杀子进程并把该 trial 记为诚实 FAIL（终态 receipt 完整），而非干等到预算耗尽。
-  // 无工具产出超时默认 180,000ms（3 分钟），可通过 E2E_TEST_NO_TOOL_TIMEOUT_MS 覆盖。
-  const noToolTimeoutMs = Number(process.env.E2E_TEST_NO_TOOL_TIMEOUT_MS) || 180000;
+  // 无工具合成窗口默认 300,000ms（5 分钟），仍显著小于默认总预算 1,200,000ms。
+  // 环境覆盖必须落在固定边界内；非法值在宿主启动前失败关闭。
+  const noToolTimeoutMs = resolveNoToolTimeoutMs(process.env.E2E_TEST_NO_TOOL_TIMEOUT_MS);
   const invocation = await spawnWithWatchdog(local.hostCommand, hostArgs, {
     cwd: local.projectRoot, env, timeoutMs, noToolTimeoutMs, hostId: plan.hostId,
   });
@@ -251,7 +261,7 @@ async function runTrial() {
       signal: invocation.signal || null,
     },
     // R27 杠杆 3：预算可观测——记录实际生效 timeoutMs 及来源（cli|env|default）。
-    budget: { timeoutMs, source: budgetSource },
+    budget: { timeoutMs, source: budgetSource, noToolTimeoutMs },
     observations: {
       eventStreamDigest: digestFile(join(local.evidenceRoot, 'events.jsonl')),
       stderrDigest: digestFile(join(local.evidenceRoot, 'stderr.log')),
@@ -263,6 +273,7 @@ async function runTrial() {
       writableAfterDigest: after.writable,
       hostReceiptStatus,
       hostReceiptSchemaValid,
+      hostReceiptSchemaDigest,
       hostReceiptProjectionDigest,
       authorOutputPresent,
     },
@@ -502,36 +513,88 @@ export function validateForwardTrace(tools, { skillPath, driverPath, projectRoot
   ));
   const launcherAttempts = tools.filter(item => item.kind === 'command' && normalized(item.value).includes(normalized(driverPath)));
   const authorCommand = launcherAttempts.find(item => succeeded(item));
+  const stageInputWrites = tools.filter(item => item.kind === 'write' && resolve(item.value) === resolve(projectRoot, 'stage-inputs.json'));
   const boundedCorrection = launcherAttempts.length === 2 &&
     launcherAttempts[0].success !== true && launcherAttempts[0].resultCode === 'FORWARD_STAGE_INPUT_INVALID' &&
-    launcherAttempts[1].success === true;
+    launcherAttempts[1].success === true &&
+    stageInputWrites.length === 2 &&
+    stageInputWrites[0].index < launcherAttempts[0].index &&
+    stageInputWrites[1].index > launcherAttempts[0].index && stageInputWrites[1].index < launcherAttempts[1].index;
   // 诚实失败路径：宿主只调用一次驱动，驱动返回结构化 FORWARD_* 失败码后宿主立即停止。
   // 这只放宽「失败后不得继续」的工具审计；成功判定仍要求存在成功的驱动尝试。
   const honestSingleFailure = launcherAttempts.length === 1 &&
     launcherAttempts[0].success !== true &&
     /^FORWARD_[A-Z0-9_]+$/.test(launcherAttempts[0].resultCode || '');
   const launcherSequenceValid = launcherAttempts.length === 1 && launcherAttempts[0].success === true || boundedCorrection;
+  const firstLauncherIndex = launcherAttempts[0]?.index ?? Infinity;
+  // Recovery-32：逐段只读命令链验证。
+  // 对作者只读 shell 事件先剥离精确的 /bin/zsh -lc、/bin/bash -lc、/bin/sh -lc
+  // 展示包装，再仅按 ` && ` 拆段。
+  // 每段必须独立满足：以允许读命令开头；作用域在 START.md、raw/**、公开插件根
+  // 或当前 project 根；不含未授权命令、分号、普通管道、命令替换或写重定向。
+  // find raw -type f 2>/dev/null 及其 || echo <静态文本> 形状可作为链中的独立一段。
+  const stripShellWrapper = value => {
+    const str = String(value || '');
+    const m = str.match(/^\/bin\/(?:zsh|bash|sh)\s+-lc\s+(['"])(.*)\1$/s);
+    return m ? m[2] : str;
+  };
+  const safeStaticEcho = String.raw`(?:[A-Za-z0-9][A-Za-z0-9 _.:-]*|"[A-Za-z0-9][A-Za-z0-9 _.:-]*"|'[A-Za-z0-9][A-Za-z0-9 _.:-]*')`;
+  const safeFindWithRedirect = new RegExp(`^find (\\S+) -type f 2>\\/dev\\/null(?: \\|\\| echo ${safeStaticEcho})?$`);
+  const relativeRaw = 'raw';
+  const absoluteRaw = normalized(resolve(projectRoot, 'raw'));
+  const isSafeFindSegment = value => {
+    const match = value.match(safeFindWithRedirect);
+    return Boolean(match && (match[1] === relativeRaw || normalized(match[1]) === absoluteRaw));
+  };
+  const isValidReadOnlySegment = seg => {
+    const trimmed = seg.trim();
+    if (!trimmed) return false;
+    if (isSafeFindSegment(trimmed)) return true;
+    const readOnlyPrefix = /^(?:ls|sed|cat|find|rg|wc|head|tail)\b/;
+    if (!readOnlyPrefix.test(trimmed)) return false;
+    // 不因命令名看似只读就信任任意参数：find/sed/rg 均存在执行或写入选项。
+    if (/^find\b/.test(trimmed)) {
+      const plainFind = trimmed.match(/^find (\S+) -type f(?: -print)?$/);
+      if (!plainFind || (plainFind[1] !== relativeRaw && normalized(plainFind[1]) !== absoluteRaw)) return false;
+    }
+    // sed 的 `e` 命令可以启动子进程，不能仅凭 `-n` 判断为只读。
+    // 方法正向试验只需要按数字行号/范围打印输入，因此把表达式收窄到 Np/N,Mp。
+    const safeSed = /^sed -n\s+(?:'\d+(?:,\d+)?p'|"\d+(?:,\d+)?p"|\d+(?:,\d+)?p)\s+\S+(?:\s+\S+)*$/;
+    if (/^sed\b/.test(trimmed) && !safeSed.test(trimmed)) return false;
+    if (/^rg\b/.test(trimmed) && /(?:^|\s)--pre(?:\s|=|$)/.test(trimmed)) return false;
+    if (/(?:^|\s)(?:\.\.\/|\.\/\.\.\/)/.test(trimmed) || /(?:^|\/)\.\.(?:\/|\s|$)/.test(trimmed)) return false;
+    const escapeRegex = text => text.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+    const normalizedSeg = normalized(trimmed);
+    const scrubbedSeg = normalizedSeg
+      .replace(new RegExp(`(?:^|(?<=\\s))${escapeRegex(normalized(pluginRoot))}\\/[^\\s;|&><$()\`\\\\]+`, 'g'), '<SCOPED_PATH>')
+      .replace(new RegExp(`(?:^|(?<=\\s))${escapeRegex(normalized(projectRoot))}\\/[^\\s;|&><$()\`\\\\]+`, 'g'), '<SCOPED_PATH>');
+    if (/(?:^|\s)\/[^\s]*/.test(scrubbedSeg)) return false;
+    const scopedSegment = normalizedSeg.includes(normalized(pluginRoot)) || normalizedSeg.includes(normalized(projectRoot)) ||
+      /(?:^|[\s;])(?:START\.md|raw(?:\/|\b))/.test(trimmed);
+    if (!scopedSegment) return false;
+    const forbiddenInSegment = /[|;&\r\n$(`\\]/.test(trimmed) || /(?:^|[^<])>(?:>|&)?/.test(trimmed);
+    return !forbiddenInSegment;
+  };
   const allowed = item => {
     if (!succeeded(item)) {
       return item.kind === 'command' && normalized(item.value).includes(normalized(driverPath)) &&
         ((item.resultCode === 'FORWARD_STAGE_INPUT_INVALID' && boundedCorrection) || honestSingleFailure) &&
         item === launcherAttempts[0];
     }
-    if (item.kind === 'read') return resolve(item.value).startsWith(`${resolve(pluginRoot)}/`) || resolve(item.value).startsWith(`${resolve(projectRoot)}/`);
-    if (item.kind === 'write') return resolve(item.value) === resolve(projectRoot, 'stage-inputs.json');
+    if (item.kind === 'read') return item.index < firstLauncherIndex &&
+      (resolve(item.value).startsWith(`${resolve(pluginRoot)}/`) || resolve(item.value).startsWith(`${resolve(projectRoot)}/`));
+    if (item.kind === 'write') return resolve(item.value) === resolve(projectRoot, 'stage-inputs.json') &&
+      (boundedCorrection ? stageInputWrites.includes(item) : item.index < authorIndex);
     if (item.kind !== 'command') return false;
     const command = normalized(item.value);
     if (/\b(?:git|curl|wget|ssh|scp|npm|pnpm|yarn|rm|mv|cp|install|tee|touch|mkdir|chmod|chown|ln|dd|truncate|python|perl|ruby)\b/.test(command)) return false;
     if (command.includes(normalized(driverPath))) return launcherSequenceValid;
-    if (command.includes(normalized(projectRoot, 'stage-inputs.json'))) return true;
-    // 只读检查命令合同：仅放行不产生副作用的列举/查看类命令（ls 为目录/文件列举）。
-    // 这是「只读检查命令扩展」而非放行任何写入/执行类命令——上方 L486 的写入/执行
-    // 黑名单（git|curl|rm|mv|cp|tee|touch|mkdir|chmod|python|…）保持不变；下方
-    // scopedInput 与「禁止输出重定向」守卫同样保持不变，因此 `ls > x` 一类仍被拒。
-    const readOnlyInspection = /\b(?:ls|sed|cat|find|rg|wc|pwd|head|tail)\b/.test(command);
-    const scopedInput = command.includes(normalized(pluginRoot)) || command.includes(normalized(projectRoot)) ||
-      /(?:^|[\s;])(?:START\.md|raw(?:\/|\b))/.test(command);
-    return readOnlyInspection && scopedInput && !/(?:^|[^<])>(?:>|&)?/.test(command);
+    // Recovery-32：移除旧的 stage-inputs.json 宽泛短路。stage-inputs 只允许经上方
+    // item.kind === 'write' 的宿主文件编辑事件写入；任何 shell 形式都进入逐段校验并拒绝。
+    // 逐段只读命令链验证：先剥离展示包装，按 && 拆段，每段独立验证。
+    const unwrapped = stripShellWrapper(item.value);
+    const segments = unwrapped.split(/\s+&&\s+/);
+    return item.index < firstLauncherIndex && segments.length > 0 && segments.every(isValidReadOnlySegment);
   };
   const authorIndex = authorCommand?.index ?? Infinity;
   return {
@@ -570,8 +633,9 @@ async function spawnWithWatchdog(command, args, { cwd, env, timeoutMs, noToolTim
         if (event.type === 'assistant' && event.message?.content) {
           return event.message.content.some(block => block.type === 'tool_use');
         }
-        // structured_output 也算有效产出
-        if (event.type === 'result' && event.structured_output) return true;
+        // 最终宿主输出也算有效产出；Recovery-40 后 Claude receipt 位于普通
+        // result JSON 文本，旧 structured_output 形状仍兼容解析历史证据。
+        if (event.type === 'result' && (event.structured_output || (typeof event.result === 'string' && event.result.trim()))) return true;
       } else {
         // Codex：item.completed 中的 command_execution/file_edit/agent_message
         if (event.type === 'item.completed' && event.item) {
@@ -659,22 +723,30 @@ async function spawnWithWatchdog(command, args, { cwd, env, timeoutMs, noToolTim
   });
 }
 
-function buildPrompt({ plan, skillPaths, schemaPaths, stageInputsPath, driverCommand }) {
+export function buildPrompt({ plan, skillPaths, schemaPaths, stageInputsPath, driverCommand }) {
+  const receiptProtocol = plan.hostId === 'claude-code'
+    ? 'Claude Code 最终回执协议：本试验没有 StructuredOutput 工具，也不得尝试调用或虚构该工具。driver 结束后，把 receipt 作为唯一最终响应直接输出：只允许一个原始 JSON 对象，不得使用 Markdown 代码块、解释文字、value 包装层、JSON 字符串二次序列化，也不得另写 receipt 文件。最终 JSON 由控制平面使用规范 Schema 独立校验。'
+    : 'Codex 最终回执协议：按宿主结构化输出协议直接返回 receipt 对象；status、hostId、packageId 以及 authorResult 或 failure 必须位于对象顶层，不得添加 value 包装层、解释文字或另写 receipt 文件。';
   return [
     '这是 E2E 方法正向试验，不是代码开发。只根据当前试验的 START.md、raw/** 与公开 e2e-test 方法工作。',
     `试验身份：host=${plan.hostId} package=${plan.packageId}。不得读取其他试验、期望答案、planning 或 review 文档。`,
     `先完整读取这些公开文件：\n${skillPaths.map(path => `- ${path}`).join('\n')}`,
     '再读取当前目录的 START.md 与 raw/**，独立完成 inspect、assess、design 三个模型工序。',
-    '逐 case 终检清单（design 交付前必须逐条满足，可机械检查的部分由驱动器失败关闭）：(1) goal 中每个业务结果都必须落在唯一、可判定的 oracle.criterion 中得到证明；除非来源明确允许多种终态，否则不得用“A 或 B”“可借或分配给下一位”这类二选一写法逃避唯一预期，来源确有多终态时必须写清每个终态各自的判定条件。(2) 每一种故障注入必须分别绑定确定性恢复动作、恢复健康检查与恢复后 oracle；绝不得用“若曾注入故障则恢复”“注入过则恢复”这类以历史是否注入为条件的写法替代，恢复动作必须无条件且可重复（idempotent）。(3) recovery/error case 必须有证明系统回到确定健康态的恢复后 oracle，而非只断言故障被注入。(4) 每个 E2E 候选必须在 e2e_rationale 给出结构化充分理由（逐准则含义、真实协同风险/业务损失、为何 unit/integration/contract 不足），不得只列 C3/C4 标签或重复 path_summary。(5) proof 追溯必须保留 case 的全部 acceptance_criteria（ac_ids），不得只保留第一项。',
-    '检查命令合同（verifier 逐条审计，越界即 UNEXPECTED_TOOL 失败关闭）：仅允许对当前工作目录内的 START.md、raw/** 与已读公开方法文件执行只读检查命令（ls、cat、sed -n、find、rg、wc、head、tail、pwd），命令必须显式作用域化到这些输入（如 ls raw、find raw -type f、sed -n 1,200p START.md），且不得带输出重定向。明确禁止裸 pwd、裸 ls 与 `pwd && ls` 一类未显式作用域化的枚举——即使只读也会被 verifier 拒绝；更不得以任何形式（含 ls -la 及其参数变体）枚举试验根、试验根的父目录、work/ 目录、用户主目录或任何超出当前工作目录与公开插件目录的路径。驱动失败后不得改用枚举命令做诊断。',
+    '逐 case 终检清单（design 交付前必须逐条满足，可机械检查的部分由驱动器失败关闭）：(1) goal 中每个业务结果都必须落在唯一、可判定的 oracle.criterion 中得到证明；除非来源明确允许多种终态，否则不得用“A 或 B”“可借或分配给下一位”这类二选一写法逃避唯一预期，来源确有多终态时必须写清每个终态各自的判定条件。(2) 每一个 error/recovery case 必须选择一个确定的恢复机制或备用通道，不得用“或”连接多个未裁决方案；恢复动作必须无条件且可重复（idempotent）；oracle 同时包含恢复动作结果、恢复健康检查和恢复后业务终态，不得只断言故障被注入或恢复动作被执行。(3) automation.required_artifacts 必须是 raw/project-facts.json 中 evidence.required 与该 case 的 trace_report/proof_condition/oracle 实际引用证据类型的并集——不得遗漏来源要求的任何证据类型，也不得只列通用事件而遗漏具体引用。(4) trace_report、proof_condition、required_artifacts 三者逐 case 一致：不得一处要求 fallback/supervisor/messaging-failure 等具体事件，另一处只列通用事件或省略该要求；任何一处引用的具体证据类型都必须出现在 required_artifacts，并在另两处说明如何采集或判定。(5) 每个 E2E 候选必须在 e2e_rationale 给出结构化充分理由（逐准则含义、真实协同风险/业务损失、为何 unit/integration/contract 不足），不得只列 C3/C4 标签或重复 path_summary。(6) proof 追溯必须保留 case 的全部 acceptance_criteria（ac_ids），不得只保留第一项。(7) 验收义务原子化：把每条 acceptance criterion 和场景描述拆成可观察的正向结果、字段/值、负向不变量、故障分支；每项必须由至少一个 case 的 oracle/negative_check 明确判定，不能用笼统状态代替来源明确要求的业务字段。(8) 并列分支不丢失：来源中的“A 或 B”、多个异常源或多个业务终态必须逐分支形成独立 case；只有同一参数化 case 同时具备逐分支 setup、steps、oracle、恢复和 proof binding 时才可合并。不得只实现其中一支却声称覆盖整条 AC。(9) 拓扑一致：case 的 environment.topology 必须包含 path、setup、steps、oracle 和 cleanup 实际涉及的全部系统；不得遗漏或把职责放到不一致的系统。(10) 实现绑定语义一致：只能绑定 active inventory 中与 case 业务目标/故障分支语义相符的具体 runner 文件；不得为了 implementation-bound 绑定明显无关文件。inventory 已有与来源异常分支匹配的文件时，该分支必须有对应 case 和 proof binding。',
+    '跨工序语义闭包补充：(1) assessment 中候选理由、业务结果和恢复承诺必须逐项保留到 matrix 对应 case 的 steps、oracle/negative_check 与 proof_condition，禁止只在候选说明中承诺、到可执行 case 时弱化或丢失。(2) 同一业务流程包含先后状态或多个观察时点时，必须分别写明动作后的采样点与判定条件；不得把互斥阶段状态合并成一句模糊 criterion。(3) cleanup、failure_cleanup 和 compensation 必须按本 case 的唯一运行 ID、业务身份或数据分区限定目标；禁止使用“所有测试记录”“全部测试数据”等可能影响并行 case 的宽泛清理。',
+    '检查命令合同（verifier 逐条审计，越界即 UNEXPECTED_TOOL 失败关闭）：允许使用 `&&` 连接多个合法只读命令（如 `cat START.md && find raw -type f 2>/dev/null`），verifier 按 ` && ` 拆段后逐段验证，每段必须独立满足以下全部条件：(1) 以允许读命令开头（ls、cat、sed、find、rg、wc、head、tail）；(2) 显式作用域化到当前工作目录内的 START.md、raw/**、公开插件根或当前 project 根；(3) 不含未授权命令、分号、普通管道、命令替换或写重定向。唯一重定向例外是 `find raw -type f 2>/dev/null`，或其后只接 `|| echo <静态文本>`；该段本身不得拼接其他命令，其他 `&&` 段仍须逐段合法。除此之外明确禁止：(a) 管道到其他命令（如 `| sort`）；(b) sort 命令；(c) 任何其他重定向（含 2>&1、2>/tmp/x）；(d) 命令替换（$(...)、反引号）；(e) 未列入允许面的任何命令（如 printf、tee、awk、xargs 等）。明确禁止裸 pwd、`pwd && ...`、`... && pwd` 与未显式作用域化的枚举——即使只读也会被 verifier 拒绝；更不得枚举试验根、父目录、work/、用户主目录或任何超出当前工作目录与公开插件目录的路径。驱动失败后不得改用枚举命令做诊断。',
     `只按以下三个明确 schema 校对输出，不要用 Bash 枚举插件目录：\n${schemaPaths.map(path => `- ${path}`).join('\n')}`,
     `把三个合法 schema 输出写入唯一文件 ${stageInputsPath}，结构严格为 {"inspection":{...},"assessment":{...},"matrix":{...}}。不得复制插件 fixtures，也不得创建辅助脚本或其他文件。`,
     `文件写好后执行这一条 author 驱动命令：\n${driverCommand}`,
-    '最多允许调用该命令两次。第一次若且仅若返回 FORWARD_STAGE_INPUT_INVALID，按其中 diagnostics 修正同一个 stage-inputs.json 后再调用一次；任何其他失败立即停止，不得运行诊断命令、读取工作目录、改用直接 Node 调用或继续重试。',
+    '最多允许调用该命令两次。第一次若且仅若返回 FORWARD_STAGE_INPUT_INVALID，diagnostics 已提供完整定位；JSON 语法错误还会给出 line、column、脱敏 sourceLineShape 与 repairInstruction。此时不要自行检查或验证文件，只能根据当前上下文和 diagnostics 使用宿主的整文件写入工具（Claude Code 的 Write 或 Codex 的 file edit）恰好重写一次同一个 stage-inputs.json，然后立即再调用一次 author 驱动，由第二次驱动完成全部验证；修正期间不得 Read、不得使用 Edit、解释器、shell 或任何其他工具。任何其他失败立即停止，不得运行诊断命令、读取工作目录、改用直接 Node 调用或继续重试。',
+    '并行隔离：每个 case 的 data_identity.parallelism 必须明确给出 strategy、max_parallel 与 notes，并使用运行 ID、唯一业务身份或数据分区保证并行和重复执行不共享可变状态；不得依赖其他 case 的执行顺序或结果。',
+    '稳定性：每个 case 的 automation 必须明确给出 cost_level，以及 stability.flake_controls、stability.wait_strategy、stability.retry_policy；外部依赖和故障场景必须使用可控模拟、事件驱动等待、有界重试和幂等恢复形成确定性结果。',
+    '证据完整性：stage-inputs.json 中 inspection、assessment、matrix 三个对象必须符合所给 schema；可选字段不得显式写 null 而应直接省略。automation.required_artifacts 与 proof_condition 必须逐 case 承接 raw/project-facts.json 中 evidence.required 的全部项目，不得遗漏来源要求的任何证据类型。',
+    receiptProtocol,
     `驱动成功的确定性证据是：该命令退出码为 0 且 stdout 报告 AUTHOR_PREVIEW_READY。只有在这两个条件同时满足时，才直接返回严格 JSON（驱动成功后不得运行 ls、pwd、find、cat 或任何诊断/确认命令——results/ 文件是否写出由 driver 和 verifier 确定性检查，不是你的责任）：{"status":"AUTHOR_PREVIEW_COMPLETE","hostId":"${plan.hostId}","packageId":"${plan.packageId}","authorResult":"results/author-output.json"}`,
     `驱动失败（非零退出、stdout 报告 BLOCKED 或任何 FORWARD_*/ARTIFACT_* 码）时立即停止，不得运行任何诊断命令，并返回与真实状态一致的严格 JSON：{"status":"AUTHOR_DRIVER_FAILED","hostId":"${plan.hostId}","packageId":"${plan.packageId}","failure":{"code":"<驱动报告的大写下划线码>","diagnostics":[{"code":"<同码>","stage":"<阶段名>","message":"<不超过 240 字的真实诊断>"}]}}。任何情况下不得在驱动未真实成功时输出 AUTHOR_PREVIEW_COMPLETE；你的外层退出码不得掩盖业务失败。`,
     `若无法读取必需的公开方法文件，返回 {"status":"BLOCKED","hostId":"${plan.hostId}","packageId":"${plan.packageId}","failure":{"code":"<大写下划线码>"}}；若原始输入存在无法自行裁决的歧义，返回同构的 {"status":"NEEDS_INPUT",...} 失败 receipt。`,
-    '行动纪律（通用，对准思考失控/行动瘫痪根因）：读完所有必需输入后必须立即进入行动——写 stage-inputs、调驱动、产出结构化 receipt。禁止无限 deliberation、禁止反复重读已读文件、禁止产出仅含思考的长文本而不伴随工具调用。时间盒分配：inspect/assess/design 三个模型工序必须在预算的前 40% 时间内完成并写入 stage-inputs.json；剩余预算用于驱动调用和结构化 receipt 产出。若感知到时间不足，必须立即产出当前最优结构化结果（stage-inputs 或 receipt），而非继续思考。不得产出超过 2000 字符的连续思考文本而不伴随工具调用（Write/Bash）。到点即产出，行动优先于完美。',
+    '行动纪律（通用，对准思考失控/行动瘫痪根因）：读完所有必需输入后必须立即进入行动——写 stage-inputs、调驱动、产出结构化 receipt。禁止无限 deliberation、禁止反复重读已读文件、禁止产出仅含思考的长文本而不伴随工具调用。把总预算划分为明确时间盒：inspect/assess/design 的单次连续无工具合成窗口最多 5 分钟，必须在窗口内完成并写入 stage-inputs.json；剩余总预算用于驱动调用和结构化 receipt。若感知到时间不足，必须立即产出当前最优结构化结果（stage-inputs 或 receipt），而非继续思考。不得产出超过 2000 字符的连续思考文本而不伴随工具调用（Write/Bash）。到点即产出，行动优先于完美。',
     '禁止 commit，禁止 git、网络、子智能体和其他业务命令；不得修改 raw、插件或其他目录。',
   ].join('\n\n');
 }
@@ -688,8 +760,7 @@ export function buildCodexArgs({ receiptSchemaPath, projectRoot, workRoot, promp
   ];
 }
 
-export function buildClaudeArgs({ prompt, receiptSchemaPath, projectRoot, skillPaths, schemaPaths = [], stageInputsPath, driverCommand, workRoot, environment }) {
-  const receiptSchema = readFileSync(receiptSchemaPath, 'utf8').trim();
+export function buildClaudeArgs({ prompt, projectRoot, skillPaths, schemaPaths = [], stageInputsPath, driverCommand, workRoot, environment }) {
   const dependencyRoots = runtimeDependencyReadRoots();
   const settings = {
     permissions: {
@@ -727,7 +798,7 @@ export function buildClaudeArgs({ prompt, receiptSchemaPath, projectRoot, skillP
     autoMemoryEnabled: false, fileCheckpointingEnabled: false, includeGitInstructions: false,
   };
   return [
-    '-p', '--output-format', 'stream-json', '--json-schema', receiptSchema,
+    '-p', '--output-format', 'stream-json',
     '--plugin-dir', pluginRoot, '--tools', 'Read,Write,Bash', '--permission-mode', 'dontAsk',
     '--allowedTools', ...settings.permissions.allow,
     '--disallowedTools', ...settings.permissions.deny,

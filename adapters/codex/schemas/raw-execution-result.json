@@ -1,5 +1,6 @@
 {
   "$id": "e2e-test/raw-execution-result/v1",
+  "description": "底层测试执行器（如 Playwright 或真实 Chromium 驱动）产出的原始退出码、标准流日志与追踪路径记录。",
   "type": "object",
   "required": [
     "planDigest",

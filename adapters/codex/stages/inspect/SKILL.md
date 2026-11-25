@@ -2,6 +2,7 @@
 name: e2e-test-stage-inspect
 description: 仅供 E2E author 内部编排读取原始 PRD、场景和项目事实，产出 inspection DTO；不是用户入口。
 ---
+<!-- @feature F02 -->
 
 # Inspect 内部工序
 

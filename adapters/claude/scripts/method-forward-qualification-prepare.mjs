@@ -1,4 +1,5 @@
 #!/usr/bin/env node
+// @feature F05
 import { existsSync, readFileSync, writeFileSync } from 'node:fs';
 import { join, resolve } from 'node:path';
 

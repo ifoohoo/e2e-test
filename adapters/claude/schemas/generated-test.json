@@ -2,6 +2,7 @@
   "$schema": "http://json-schema.org/draft-07/schema#",
   "$id": "e2e-test/generated-test/v1",
   "title": "GeneratedTest",
+  "description": "单条矩阵用例对应的生成测试代码文件描述契约，绑定目标相对路径、执行器标识与内容摘要。",
   "type": "object",
   "required": [
     "caseId",
@@ -17,9 +18,18 @@
   ],
   "additionalProperties": false,
   "properties": {
-    "caseId": { "type": "string", "minLength": 1 },
-    "file": { "type": "string", "minLength": 1 },
-    "title": { "type": "string", "minLength": 1 },
+    "caseId": {
+      "type": "string",
+      "minLength": 1
+    },
+    "file": {
+      "type": "string",
+      "minLength": 1
+    },
+    "title": {
+      "type": "string",
+      "minLength": 1
+    },
     "fixtureDigest": {
       "type": "string",
       "pattern": "^sha256:[a-f0-9]{64}$"
@@ -32,13 +42,27 @@
       "type": "string",
       "pattern": "^sha256:[a-f0-9]{64}$"
     },
-    "locatorApproach": { "enum": ["role", "test-id"] },
+    "locatorApproach": {
+      "enum": [
+        "role",
+        "test-id"
+      ]
+    },
     "waitStrategy": {
       "type": "object",
-      "required": ["kind", "timeoutMs"],
+      "required": [
+        "kind",
+        "timeoutMs"
+      ],
       "additionalProperties": false,
       "properties": {
-        "kind": { "enum": ["poll", "event", "state"] },
+        "kind": {
+          "enum": [
+            "poll",
+            "event",
+            "state"
+          ]
+        },
         "timeoutMs": {
           "type": "integer",
           "minimum": 1,
@@ -48,10 +72,14 @@
     },
     "retryPolicy": {
       "type": "object",
-      "required": ["max"],
+      "required": [
+        "max"
+      ],
       "additionalProperties": false,
       "properties": {
-        "max": { "const": 0 }
+        "max": {
+          "const": 0
+        }
       }
     },
     "testDigest": {

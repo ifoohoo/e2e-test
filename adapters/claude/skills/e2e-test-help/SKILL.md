@@ -1,37 +1,47 @@
 ---
 name: e2e-test-help
-description: 只读诊断入口，输出 Gate 状态、API/contract digest、能力清单、安装/启用/兼容/信任/解析状态和下一步。
+description: 零副作用只读诊断入口，输出版本、Gate 状态、契约摘要、能力清单、三域资格状态与下一步操作建议。
 ---
+<!-- @feature F01 -->
 
-# e2e-test-help
+# `e2e-test-help` 只读诊断入口
 
-## 触发条件
+## 触发时机
 
-用户使用 `e2e-test-help` 或请求查看 E2E 测试技能族状态/诊断。
+当用户调用 `e2e-test-help`，或希望查看 `e2e-test` 技能族当前版本、绑定状态、支持能力与资格认证进展时加载本技能。
 
-## 执行顺序
+## 标准执行步骤
 
-1. 从 `SKILL.md` 路径向上两级解析 `PLUGIN_ROOT`。
-2. 在系统临时目录准备只含 `{"service":"help"}` 的 request JSON，运行
-   `node "$PLUGIN_ROOT/scripts/service-runner.mjs" --request <request.json> --json`。
-3. help 是无 binding 只读入口，不经过 binding 验证。
-4. 解析输出并格式化为可读诊断报告。
-5. 说明适用/不适用场景、最小示例、profile overlay、诊断和下一步；明确 author/repair 为“预览→用户确认→一次性提交”。
-6. 未绑定时说明如何由 `artifact-chain-help`/`where-am-i` 推荐并由项目显式采用。
+1. 从当前 `SKILL.md` 路径向上回溯两级解析 `PLUGIN_ROOT`。
+2. 在系统临时目录写入仅含 `{"service":"help"}` 的请求文件（用毕清理），执行：
+   ```bash
+   node "$PLUGIN_ROOT/scripts/service-runner.mjs" --request <request.json> --json
+   ```
+3. `help` 是无需绑定的只读入口，不经过业务服务的绑定门禁。
+4. 读取返回的 `HELP_READY` JSON 数据，严格忠于机器字段渲染下方中文诊断报告，严禁手工捏造或外推资格结论。
+5. 未启用时向用户说明如何通过 `artifact-chain-help` / `where-am-i` 评估并在项目中显式配置 `v2-binding`；同时说明 `author` 与 `repair` 采用“先零写入预览 → 用户确认 → 一次性句柄提交”的两阶段流程。
 
-## 权限
+## 权限与安全边界
 
-- 只读：不得创建、修改或删除任何项目文件。
-- 可以读取 Registry 公共 API 的可用性诊断，但不创建 binding、不进行写操作。
-- 不进入领域 workflow。
+- **严格只读**：严禁在目标项目中创建、修改或删除任何文件，严禁自动生成绑定配置，也不进入业务编制工作流。
+- **三域资格独立披露**：`operationalQualification`（双宿主操作资格）、`methodForwardQualification`（未知需求方法前向资格）与 `releaseArtifactCertification`（发布制品认证）必须分别原样展示；当方法前向资格为 `FORWARD_TRIALS_PENDING_CODEX` 或发布制品认证为 `null` 时如实呈现，严禁由操作资格推导为已通过。
+- **审阅规则能力同源**：`findingCapabilities` 由 `assets/finding-capability-manifest.json` 唯一派生，与 `gate-status` 保持逐字段一致（`E2E-F-002`/`F-006`/`F-010` 已实现通用语义检测器与结构化审阅数据包，但在完成真实双宿主前向盲评前不得宣称为确定性稳定通过）。
 
-## 输出合同
+## 面向用户的诊断报告模板
 
-- 成功码：`HELP_READY`
-- 版本、Gate 状态、API/contract 精确 digest
-- 安装/启用/兼容/信任/解析状态
-- 能力清单、适用场景、最小示例
-- finding 能力清单（`findingCapabilities`）：由 `assets/finding-capability-manifest.json` 推导的 manifest digest、implemented/planned 规则集与 `stableBlocked`；E2E-F-002/F-006/F-010 现为 implemented（通用语义 detector + 结构化 reviewer packet），不再阻断 stable，但前向 6+6+6 资格未做，不得宣称 deterministic/stable；与 gate-status 同源一致
-- 诊断：确定性 conformance、`operationalQualification`（双宿主运行资格）、`methodForwardQualification`（未知需求前向方法资格）、`releaseArtifactCertification`（发布制品认证）和 adapter 状态
-- 三种资格独立显示：方法资格为 `FORWARD_TRIALS_PENDING_CODEX` 时必须原样报告；发布认证未实施时必须显示 `null`，不得由运行资格推导
-- where-am-i 引导，零项目写入
+```markdown
+## e2e-test 技能族状态诊断（v<version> · Gate <gate>）
+
+- **诊断状态码**：`HELP_READY`（只读零写入）
+- **当前启用状态**：`<familyEnablement>`（默认 `NOT_ENABLED`，需项目显式绑定启用）
+- **安装与信任核验**：提供方安装 `<providerInstallation>` ｜ 确定性符合性 `<conformance>` ｜ 综合信任 `<trust>`
+- **契约摘要绑定**：
+  - 制品契约 `artifact.e2e-test@1`：`<artifact.revisionDigest>`
+  - 技能族 API `artifact.e2e-test-family@1`：`<familyApi.revisionDigest>`
+- **三域独立资格**：
+  - 操作资格（`operational`）：`<qualifications.operational>`
+  - 方法前向资格（`methodForward`）：`<qualifications.methodForward>`
+  - 发布制品认证（`releaseArtifact`）：`<qualifications.releaseArtifact>`
+- **可用技能与审阅规则**：已实现规则 `<findingCapabilities.implemented.length>` 条；`author`/`repair` 均遵循预览确认后一次性提交机制。
+- **下一步建议**：<根据是否已绑定给出显式绑定指引或最小调用示例>
+```

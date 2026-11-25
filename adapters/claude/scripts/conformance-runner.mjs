@@ -1,4 +1,5 @@
 #!/usr/bin/env node
+// @feature F03
 
 /**
  * conformance-runner.mjs

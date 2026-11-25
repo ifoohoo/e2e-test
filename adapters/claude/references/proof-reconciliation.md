@@ -1,14 +1,14 @@
-# Proof 调和方法
+# 证明调和规范（Proof Reconciliation）
 
-## 概述
+## 调和目标
 
-Proof 调和是连接 E2E 规格、实现和执行证据的追溯闭环。每个 E2E 测试用例的 proof 必须能追溯到：
+证明调和用于打通“测试规格 → 测试代码实现 → 真实运行证据”的完整追溯闭环。每条端到端测试用例的证明绑定（`Proof Binding`）都必须同时关联三端事实：
 
-1. 来源：feature / AC / scenario
-2. 实现：代码文件、配置或脚本
-3. 执行证据：runner trace、log、report
+1. **上游需求来源**：特性（`feature`）、验收条件（`AC`）与业务场景（`scenario`）
+2. **具体代码实现**：受项目执行器清单管辖的具体测试源码文件与执行器标识
+3. **真实执行证据**：最近一次运行的追踪日志、结构化报告路径及其内容摘要
 
-## Proof Binding 模型
+## 证明绑定模型（`schemas/proof-binding.json`）
 
 ```json
 {
@@ -36,50 +36,50 @@ Proof 调和是连接 E2E 规格、实现和执行证据的追溯闭环。每个
 }
 ```
 
-## 调和规则
+## 核心调和规则（`PR-001` – `PR-006`）
 
-### PR-001: 所有 active case 必须有 proof binding
+### PR-001：所有启用态用例必须具备证明绑定
 
-状态为 `active` 的测试用例必须有 proof binding。缺少 binding 的 case 标记为 E2E-F-008。
+状态为 `active` 的测试用例必须拥有合法的证明绑定记录；缺失绑定的用例一律触发 `E2E-F-008`。
 
-### PR-002: Proof 必须指向实际执行
+### PR-002：证明必须指向真实参与执行的测试
 
-proof 中的 runner 和 evidence 必须指向实际执行的测试，不得指向被 skip/ignore 的测试。违反标记为 E2E-F-008（runner/实现绑定被 ignore）。
+证明记录中的执行器（`runner`）与证据报告必须对应实际运行的测试，严禁绑定被 `skip`、`ignore` 或注释屏蔽的空壳测试；违者触发 `E2E-F-008`。
 
-### PR-002a: 实现绑定必须区分 glob、具体文件与执行证据（WP1E）
+### PR-002a：严格区分通配发现规则、具体实现文件与执行证据
 
-`implementation.files` 只能承载受对应 active runner inventory 管辖的**具体实现文件**，禁止通配符。inventory 的发现范围 glob 记录在 `implementation.discovery_glob`，与具体文件语义分离，不得伪装成具体文件：
+`implementation.files` 字段只允许填写受活跃 `runnerInventory` 管辖的**具体测试文件路径**，严禁混入通配符（`glob`）。执行器的目录扫描通配模式单独记录在 `implementation.discovery_glob` 中，两者语义严格隔离：
 
-- 模型声明具体文件且受 inventory 管辖 → 绑定该具体文件。
-- 模型声明 glob → 由 inventory 的具体文件事实（`runnerInventory[].files`）解析出具体绑定；inventory 无对应具体文件时记 `glob_only=true`、`files=[]`，诚实降级为非 implementation-bound。
-- 具体文件越界 active runner inventory → 记 `out_of_scope`、`files=[]`，诚实降级。
-- `files` 含通配模式（glob 冒充具体文件）→ `validateProofBinding` 失败关闭产生 E2E-F-008。
+- 声明了具体文件且位于活跃 `runnerInventory` 管辖范围内 → 正式绑定该具体文件。
+- 仅声明了通配模式 → 由 `runnerInventory[].files` 解析出命中的具体文件；若清单中尚无匹配的具体测试文件，则记录 `glob_only=true`、`files=[]`，如实降级为未完成代码绑定。
+- 声明的具体文件超出活跃 `runnerInventory` 范围 → 记录 `out_of_scope`、`files=[]` 并如实降级。
+- 在 `files` 数组中直接写入通配符冒充具体文件 → `validateProofBinding` 立即失败关闭并报告 `E2E-F-008`。
 
-以上任一降级 đều使 `proof_state` 落入 `stale/runner-unscoped`，绝不误报 implementation-bound。
+以上任一降级情形均会将 `proof_state` 置入 `stale` 或 `runner-unscoped`，绝不虚报“已完成代码绑定”。
 
-### PR-003: Proof freshness
+### PR-003：证明新鲜度（`freshness`）判定
 
-当实现文件或配置变更时，proof freshness 标记为 `stale`。超过阈值未更新的标记为 `missing`。
+一旦绑定的测试源码文件、执行器配置或上游矩阵摘要发生变更，原证明新鲜度自动降级为 `stale`；超过有效期或从未生成过运行报告的记为 `missing`。
 
-### PR-004: Proof 不得伪造
+### PR-004：严禁伪造证明状态
 
-不得通过：
-- 复制旧 proof 到新 case
-- 修改 proof 使失败变通过
-- 删除 proof 绑定来消除 finding
+严禁通过以下任何方式掩盖证明缺口：
+- 将旧用例的运行证据直接复制到新用例名下；
+- 手工篡改报告摘要或状态字段，把失败运行改写成通过；
+- 删除证明绑定记录以规避审阅问题报告。
 
-### PR-005: Reconcile 周期
+### PR-005：自动调和时机
 
-每次 author/review/repair 后自动运行 reconcile，更新：
-- 新增 case 的 proof binding
-- 变更 case 的 freshness
-- 移除 case 的 proof 清理
+每次执行规格编写（`author`）、审阅（`review`）或修复（`repair`）工作流时，流水线都会在 `reconcile` 阶段自动重算证明绑定：
+- 为新增用例建立初始绑定记录；
+- 重算已修改用例的摘要与新鲜度状态；
+- 清理已下线用例遗留的孤立绑定。
 
-### PR-006: 复合 AC 必须全量追溯
+### PR-006：复合验收条件必须全量无损追溯
 
-`source_trace.ac_ids` 是规范化多值字段，必须逐 case 无损保留 `source_scope.acceptance_criteria` 的全部 AC；复合 AC case 禁止只保留 `acceptance_criteria[0]`。兼容单值 `ac_id` 保留为 `ac_ids[0]`。若 `ac_id` 与 `ac_ids` 不一致（被截断或越界），或 `ac_ids` 为空，reconcile/validate 失败关闭并产生 E2E-F-012。状态推导以 `ac_ids` 是否非空判定候选追溯完整性。
+`source_trace.ac_ids` 为规范化多值追溯数组，必须逐条完整保留 `source_scope.acceptance_criteria` 中的全部验收条件，严禁对覆盖多条验收条件的用例只截断保留第一项 `acceptance_criteria[0]`。单值字段 `ac_id` 仅作向后兼容保留（恒等于 `ac_ids[0]`）。一旦检测到 `ac_id` 与 `ac_ids` 不一致、列表被截断或 `ac_ids` 为空，`reconcile` 与 `validate` 阶段立即失败关闭并报告 `E2E-F-012`。
 
-## Reconcile 输出
+## 调和汇总输出示例
 
 ```json
 {

@@ -2,6 +2,7 @@
 name: e2e-test-stage-review-core
 description: 仅供 E2E review/author 内部编排执行确定性 finding 和受能力清单约束的语义审阅；不是用户入口。
 ---
+<!-- @feature F03 -->
 
 # Review Core 内部工序
 

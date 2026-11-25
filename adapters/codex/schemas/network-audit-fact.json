@@ -1,5 +1,6 @@
 {
   "$id": "e2e-test/network-audit-fact/v1",
+  "description": "真实执行期间的网络访问审计事实记录，捕获外部域名连接与越界请求以核验沙箱网络策略。",
   "type": "object",
   "required": [
     "factId",

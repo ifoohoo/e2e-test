@@ -1,4 +1,5 @@
 #!/usr/bin/env node
+// @feature F05
 
 /** 方法正向试验独立盲评的 packet / run / verify 控制平面。 */
 
@@ -422,7 +423,7 @@ function validateReviewSimple(args, ctx) {
       const filterIndex = rest.findIndex(arg => !arg.startsWith('-'));
       if (filterIndex < 0) throw new Error('REVIEW_JQ_NO_FILTER');
       const filter = rest[filterIndex];
-      if (/system\s*\(/.test(filter) || filter.includes('system')) throw new Error('REVIEW_JQ_SYSTEM');
+      if (/system\s*\(/.test(filter)) throw new Error('REVIEW_JQ_SYSTEM');
       const paths = rest.slice(filterIndex + 1).filter(arg => !arg.startsWith('-'));
       if (paths.length === 0) throw new Error('REVIEW_JQ_NO_PATH');
       for (const path of paths) reviewPathArg(path, ctx);

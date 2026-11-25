@@ -1,4 +1,5 @@
 #!/usr/bin/env node
+// @feature F05
 
 /**
  * R27 杠杆 4：per-trial 编排隔离批量执行器。

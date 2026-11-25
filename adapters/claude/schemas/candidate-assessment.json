@@ -2,8 +2,14 @@
   "$schema": "http://json-schema.org/draft-07/schema#",
   "$id": "e2e-test/candidate-assessment/v1",
   "title": "E2E Candidate Assessment",
+  "description": "候选路径准入评估结果契约，逐条记录 C1–C4 满足情况、结构化充分理由（e2e_rationale）或下沉去向。",
   "type": "object",
-  "required": ["assessment_id", "timestamp", "inspection_ref", "candidates"],
+  "required": [
+    "assessment_id",
+    "timestamp",
+    "inspection_ref",
+    "candidates"
+  ],
   "additionalProperties": false,
   "properties": {
     "assessment_id": {
@@ -35,7 +41,16 @@
   "definitions": {
     "candidate": {
       "type": "object",
-      "required": ["candidate_id", "feature_ref", "ac_ref", "criteria_met", "path_summary", "risk_level", "decision", "e2e_rationale"],
+      "required": [
+        "candidate_id",
+        "feature_ref",
+        "ac_ref",
+        "criteria_met",
+        "path_summary",
+        "risk_level",
+        "decision",
+        "e2e_rationale"
+      ],
       "additionalProperties": false,
       "properties": {
         "candidate_id": {
@@ -57,7 +72,12 @@
           "type": "array",
           "items": {
             "type": "string",
-            "enum": ["C1", "C2", "C3", "C4"]
+            "enum": [
+              "C1",
+              "C2",
+              "C3",
+              "C4"
+            ]
           },
           "minItems": 1,
           "uniqueItems": true
@@ -68,7 +88,12 @@
         },
         "risk_level": {
           "type": "string",
-          "enum": ["critical", "high", "medium", "low"]
+          "enum": [
+            "critical",
+            "high",
+            "medium",
+            "low"
+          ]
         },
         "decision": {
           "type": "string",
@@ -76,12 +101,18 @@
         },
         "boundaries": {
           "type": "array",
-          "items": { "type": "string" },
+          "items": {
+            "type": "string"
+          },
           "minItems": 1
         },
         "e2e_rationale": {
           "type": "object",
-          "required": ["criteria_meanings", "collaboration_risk", "lower_tier_insufficiency"],
+          "required": [
+            "criteria_meanings",
+            "collaboration_risk",
+            "lower_tier_insufficiency"
+          ],
           "additionalProperties": false,
           "description": "WP1C：E2E 候选的结构化充分理由。不得只列 C1-C4 标签或重复 path_summary；必须逐项说明命中准则的含义、真实协同风险或业务损失、以及为何 unit/integration/contract 不能充分证明。语义充分性由 assess 阶段机械校验（标签式/重复 path_summary 失败关闭）。",
           "properties": {
@@ -91,11 +122,25 @@
               "description": "criteria_met 中每个准则都必须有一条含义说明；含义不得只是准则标签本身。",
               "items": {
                 "type": "object",
-                "required": ["criterion", "meaning"],
+                "required": [
+                  "criterion",
+                  "meaning"
+                ],
                 "additionalProperties": false,
                 "properties": {
-                  "criterion": { "type": "string", "enum": ["C1", "C2", "C3", "C4"] },
-                  "meaning": { "type": "string", "minLength": 8 }
+                  "criterion": {
+                    "type": "string",
+                    "enum": [
+                      "C1",
+                      "C2",
+                      "C3",
+                      "C4"
+                    ]
+                  },
+                  "meaning": {
+                    "type": "string",
+                    "minLength": 8
+                  }
                 }
               }
             },
@@ -115,7 +160,14 @@
     },
     "downstreamItem": {
       "type": "object",
-      "required": ["item_id", "feature_ref", "ac_ref", "path_summary", "decision", "downstream"],
+      "required": [
+        "item_id",
+        "feature_ref",
+        "ac_ref",
+        "path_summary",
+        "decision",
+        "downstream"
+      ],
       "additionalProperties": false,
       "properties": {
         "item_id": {
@@ -140,12 +192,19 @@
         },
         "downstream": {
           "type": "object",
-          "required": ["target", "reason"],
+          "required": [
+            "target",
+            "reason"
+          ],
           "additionalProperties": false,
           "properties": {
             "target": {
               "type": "string",
-              "enum": ["unit", "integration", "contract"]
+              "enum": [
+                "unit",
+                "integration",
+                "contract"
+              ]
             },
             "reason": {
               "type": "string",

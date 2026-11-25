@@ -1,0 +1,32 @@
+{
+  "name": "e2e-test",
+  "version": "0.2.2",
+  "description": "E2E 测试专业技能族 — 框架中立的端到端测试规格编制、审阅、修复与证明对账；核心稳定，浏览器扩展实验性，默认 NOT_ENABLED。",
+  "author": {
+    "name": "广州市风荷科技有限公司"
+  },
+  "license": "Apache-2.0",
+  "keywords": [
+    "e2e",
+    "testing",
+    "skill-family",
+    "artifact-graph",
+    "agent-method"
+  ],
+  "skills": "./skills/",
+  "interface": {
+    "displayName": "E2E Test Skill Family",
+    "shortDescription": "Framework-neutral E2E specification skill family (stable core, experimental browser extension)",
+    "developerName": "广州市风荷科技有限公司",
+    "category": "testing",
+    "defaultPrompt": "Run e2e-test-help to see current Gate B status and capabilities",
+    "capabilities": [
+      "e2e-specification",
+      "test-authoring",
+      "test-review",
+      "test-repair",
+      "diagnostic"
+    ],
+    "longDescription": "This skill family targets E2E specification authoring, review, repair and proof reconciliation. Core specification kernel (default/help/author/review/repair) is stable with CANDIDATE_QUALIFIED qualification; browser extension (implement/execute) is experimental. Provider defaults to NOT_ENABLED; requires explicit project binding."
+  }
+}

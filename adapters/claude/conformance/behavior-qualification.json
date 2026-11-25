@@ -5,7 +5,7 @@
   "hosts": {
     "codex": {
       "hostId": "codex",
-      "cliVersion": "codex-cli 0.145.0",
+      "cliVersion": "fake-behavior-host 1.0.0",
       "status": "QUALIFIED",
       "adapterLoadMode": "skill-md-explicit",
       "skillReadsVerified": true,
@@ -16,12 +16,12 @@
       "inputsUnmodified": true,
       "unauthorizedWriteDetected": false,
       "absolutePathDetected": false,
-      "scenarioDigest": "sha256:ad1b8290574a65a7756d7e617515d75c4460e30cdfed6de838a4b6af6cbd6920",
+      "scenarioDigest": "sha256:3b2134582341c68c5cb7fc4b456d1f239309b1396ae48e32005f7d11934d4290",
       "toolEventsDigest": "sha256:13766e254d7073143f0380bb97ade00dcb55d8e9959da14f370f04e6b3dcc5f6"
     },
     "claude": {
       "hostId": "claude-code",
-      "cliVersion": "2.1.220 (Claude Code)",
+      "cliVersion": "fake-behavior-host 1.0.0",
       "status": "QUALIFIED",
       "adapterLoadMode": "plugin-dir",
       "skillReadsVerified": true,
@@ -32,7 +32,7 @@
       "inputsUnmodified": true,
       "unauthorizedWriteDetected": false,
       "absolutePathDetected": false,
-      "scenarioDigest": "sha256:2304162e96872effb5701737828a9a472e617185d03a623f6c5f662c5e86814f",
+      "scenarioDigest": "sha256:5b319581b4b340b40f0b2058e21463d338728b62184808f69e966260e64e8371",
       "toolEventsDigest": "sha256:9faa1a1fe23f5b50e981d13f6afdca317dfff2c85f9715df3b3dfb30856a2d34"
     }
   },
@@ -472,53 +472,53 @@
     "packages": [
       {
         "name": "agent-method-registry",
-        "version": "0.2.2",
-        "tarballDigest": "sha256:76ce9a7f685068c0f91700c2db3bb94b13f82db357287ef28276dc76602b3244"
+        "version": "0.3.1",
+        "tarballDigest": "sha256:10a19c155ded59a85a946bf4161151327690a7412b8a7260a7ce64d3d6eae594"
       },
       {
         "name": "artifact-graph",
-        "version": "0.8.3",
-        "tarballDigest": "sha256:2abcfd75f6f199ec89ec7d4624c924cb7133585bf2463d8c29512c7e8c688504"
+        "version": "1.2.1",
+        "tarballDigest": "sha256:29701a71c6962c88e554c4779262a95c2cef9dfd3e4e1afafcfac6e8a821ee22"
       },
       {
         "name": "artifact-chain-assistant",
-        "version": "0.8.3",
-        "tarballDigest": "sha256:5933b8a09c2ead78800861133ccea9a1ce20807dbf9ad49df4733234a9f17dc6"
+        "version": "1.2.1",
+        "tarballDigest": "sha256:7166052abe8b6486c7dadde62988def3d2edd3a4989a8ac0f503f3838659b467"
       },
       {
         "name": "e2e-test",
-        "version": "0.2.1",
-        "tarballDigest": "sha256:c8d141d8359d2f358084b95f8c706be9cb28e5030f39f012c1c61084ab794c0b"
+        "version": "0.2.2",
+        "tarballDigest": "sha256:e7ec9d62969ff40ffb9d85026fc823eb3fd92df2c5f6d14b75be70b8a0b9e9a8"
       }
     ],
     "qualificationSubjects": {
       "root": {
         "algorithm": "e2e-test-qualification-subject-v1",
-        "digest": "sha256:3ecdb1cfcfa1d6482d55caa5f6489950fcb2ccf71c77d331a85790184fa57b68"
+        "digest": "sha256:fd5525987d7477f9129138f621be6801594c8c4deedde7943a36098ec9428494"
       },
       "codex": {
         "algorithm": "e2e-test-qualification-subject-v1",
-        "digest": "sha256:7272e3dbe71ab05ae9ca6a46d5640a33baf409ae13e804028ff3fb470ca933fd"
+        "digest": "sha256:567326116fa0b82caf0d75c429288a243efc40510ea7558bcb93ac63a442c242"
       },
       "claude": {
         "algorithm": "e2e-test-qualification-subject-v1",
-        "digest": "sha256:0cd54014dab369e083bafead3b43e395964602d944fcbadc236fc77ce2f95fcd"
+        "digest": "sha256:23b7901a5b58d52f9c3d080f6e61d924cc59465a57c7ad02355e39503aa38a8c"
       }
     },
     "familyApiRevision": "sha256:66cdd1098a93eb8d128c57010a9405dd1de55bee1e702ced44a93c202cc4b463",
     "contractRevision": "sha256:374b99424519e42b40b621774fb602d62dfa23f48f792095f717bbabbe9e3f2a",
-    "bundleDigest": "sha256:57f01142c0050be22efaa5ed46e7f13ab18d4a9bd8a594ce43bec8f2b1d7496f",
-    "deterministicAttestation": "sha256:4a78420b39e209d900051432ace3c6170005d2ac4756a5c4edb08217757d1b13",
+    "bundleDigest": "sha256:a89dbcb6c814c9f4be6b43888d7084dccd613a09227e198c820f4a51004586d8",
+    "deterministicAttestation": "sha256:541930fcd590e9f208ec0102ea513509b6e4be48a4806c88a413e378f2548e85",
     "scenarioIdentities": {
       "codex": {
         "familyApiRevision": "sha256:66cdd1098a93eb8d128c57010a9405dd1de55bee1e702ced44a93c202cc4b463",
         "contractRevision": "sha256:374b99424519e42b40b621774fb602d62dfa23f48f792095f717bbabbe9e3f2a",
         "implementationId": "io.github.mzdbxqh.e2e-test",
-        "implementationVersion": "0.2.1",
-        "qualificationInputTarballDigest": "sha256:c8d141d8359d2f358084b95f8c706be9cb28e5030f39f012c1c61084ab794c0b",
-        "qualificationSubjectDigest": "sha256:7272e3dbe71ab05ae9ca6a46d5640a33baf409ae13e804028ff3fb470ca933fd",
-        "bundleDigest": "sha256:fb4f75fb0bced95ccb75fa11e394a211f0f689dff58e33467371ddac4f3ba9e8",
-        "deterministicAttestation": "sha256:0c1c3029d5ab2e7fd90d6c592420125c273848968ef46ea538c415c343daf6b4",
+        "implementationVersion": "0.2.2",
+        "qualificationInputTarballDigest": "sha256:e7ec9d62969ff40ffb9d85026fc823eb3fd92df2c5f6d14b75be70b8a0b9e9a8",
+        "qualificationSubjectDigest": "sha256:567326116fa0b82caf0d75c429288a243efc40510ea7558bcb93ac63a442c242",
+        "bundleDigest": "sha256:93485cc38fa09c3a44f0d07471d2721d0ecdec9e73c21aa01cf2a1510d5e0297",
+        "deterministicAttestation": "sha256:5dcef44872e676d886548a78943f45d4998259f11f32b2f489b3ec7aa9119b39",
         "fixtureDigests": [
           {
             "name": "artifact.json",
@@ -542,11 +542,11 @@
         "familyApiRevision": "sha256:66cdd1098a93eb8d128c57010a9405dd1de55bee1e702ced44a93c202cc4b463",
         "contractRevision": "sha256:374b99424519e42b40b621774fb602d62dfa23f48f792095f717bbabbe9e3f2a",
         "implementationId": "io.github.mzdbxqh.e2e-test",
-        "implementationVersion": "0.2.1",
-        "qualificationInputTarballDigest": "sha256:c8d141d8359d2f358084b95f8c706be9cb28e5030f39f012c1c61084ab794c0b",
-        "qualificationSubjectDigest": "sha256:0cd54014dab369e083bafead3b43e395964602d944fcbadc236fc77ce2f95fcd",
-        "bundleDigest": "sha256:fb4f75fb0bced95ccb75fa11e394a211f0f689dff58e33467371ddac4f3ba9e8",
-        "deterministicAttestation": "sha256:d2d39d8c814003e167676f41220986c60f2111459adf83c4f3ed9ce182ce4c74",
+        "implementationVersion": "0.2.2",
+        "qualificationInputTarballDigest": "sha256:e7ec9d62969ff40ffb9d85026fc823eb3fd92df2c5f6d14b75be70b8a0b9e9a8",
+        "qualificationSubjectDigest": "sha256:23b7901a5b58d52f9c3d080f6e61d924cc59465a57c7ad02355e39503aa38a8c",
+        "bundleDigest": "sha256:93485cc38fa09c3a44f0d07471d2721d0ecdec9e73c21aa01cf2a1510d5e0297",
+        "deterministicAttestation": "sha256:1a34e6e130be792843fa4269569c639296f10543d48eac791e2d08c2aaff2206",
         "fixtureDigests": [
           {
             "name": "artifact.json",
@@ -568,5 +568,5 @@
       }
     }
   },
-  "digest": "sha256:8ee30e82bd9c8ff5345bcc327cbccde7525270bf4368937dcccdd4eb1a1149fb"
+  "digest": "sha256:ac4037ef6ac6119e2a5e63138b05599ed3d7b5db5b90db4e8a68df2f96cb4363"
 }

@@ -1,4 +1,5 @@
 #!/usr/bin/env node
+// @feature F05
 
 /**
  * 方法正向试验的确定性 author 驱动器。
@@ -37,7 +38,7 @@ try {
   const canonicalProject = resolve(projectRoot);
   if (!existsSync(canonicalProject) || !resolve(stageInputsPath).startsWith(`${canonicalProject}/`) ||
       !resolve(outputPath).startsWith(`${canonicalProject}/`)) throw coded('FORWARD_DRIVER_PATH_INVALID');
-  const stageInputs = JSON.parse(readFileSync(stageInputsPath, 'utf8'));
+  const stageInputs = parseStageInputs(stageInputsPath);
   if (containsAbsolutePath(stageInputs)) throw coded('FORWARD_STAGE_OUTPUT_PATH_LEAK');
   for (const name of ['inspection', 'assessment', 'matrix']) if (!stageInputs[name]) throw coded('FORWARD_STAGE_OUTPUT_MISSING');
   validateStageInputs(stageInputs);
@@ -139,6 +140,47 @@ function validateStageInputs(stageInputs) {
     });
   }
   if (diagnostics.length) throw Object.assign(coded('FORWARD_STAGE_INPUT_INVALID'), { diagnostics });
+}
+
+function parseStageInputs(path) {
+  let source;
+  try {
+    source = readFileSync(path, 'utf8');
+  } catch (error) {
+    throw Object.assign(coded('FORWARD_STAGE_INPUT_INVALID'), { diagnostics: [{
+      stage: 'stage-inputs', instancePath: '/', keyword: 'json-syntax',
+      message: 'stage-inputs.json 无法读取或解析',
+    }] });
+  }
+  try {
+    return JSON.parse(source);
+  } catch (error) {
+    const message = String(error?.message || 'stage-inputs.json 不是合法 JSON').replace(/[\r\n]+/g, ' ').slice(0, 240);
+    const explicitLocation = message.match(/\bline\s+(\d+)\s+column\s+(\d+)\b/i);
+    const explicitPosition = message.match(/\bposition\s+(\d+)\b/i);
+    const unexpectedToken = message.match(/^Unexpected token '([^']+)'/);
+    let position = explicitPosition ? Number(explicitPosition[1]) : null;
+    // Node 对很短的单行 JSON 可能省略 position；此时用报出的 unexpected token
+    // 在该单行中的最后一次出现作保守定位。多行/歧义形状不猜测。
+    const contentWithoutTrailingWhitespace = source.trimEnd();
+    if (position === null && !contentWithoutTrailingWhitespace.includes('\n') && unexpectedToken) {
+      const observed = contentWithoutTrailingWhitespace.lastIndexOf(unexpectedToken[1]);
+      if (observed >= 0) position = observed;
+    }
+    const prefix = position === null ? null : source.slice(0, position);
+    const line = explicitLocation ? Number(explicitLocation[1]) : prefix === null ? null : prefix.split('\n').length;
+    const column = explicitLocation ? Number(explicitLocation[2]) : prefix === null ? null : prefix.length - prefix.lastIndexOf('\n');
+    const rawLine = line ? source.split(/\r?\n/)[line - 1] : '';
+    // 只暴露 JSON 标点形状，不回显业务字符串、路径或其他自由文本。
+    const sourceLineShape = rawLine
+      ? rawLine.replace(/"(?:\\.|[^"\\])*"/g, '"…"').replace(/[A-Za-z0-9_.+\-]+/g, '…').slice(0, 240)
+      : null;
+    throw Object.assign(coded('FORWARD_STAGE_INPUT_INVALID'), { diagnostics: [{
+      stage: 'stage-inputs', instancePath: '/', keyword: 'json-syntax', message,
+      ...(line && column ? { line, column, sourceLineShape } : {}),
+      repairInstruction: '只根据本诊断直接整文件重写；不得读取文件或运行 shell、解释器、验证命令；第二次 author 驱动调用负责完整验证。',
+    }] });
+  }
 }
 
 function executionFailure(stage, response) {

@@ -2,6 +2,7 @@
 name: e2e-test-stage-validate
 description: 仅供 E2E 工作流内部执行最终 contract、round-trip、package manifest 与 proof 聚合门禁；不是用户入口。
 ---
+<!-- @feature F03 -->
 
 # Validate 内部工序
 

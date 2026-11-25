@@ -2,6 +2,7 @@
 name: e2e-test-stage-repair-core
 description: 仅供 E2E repair/author 内部编排按 Review Result 执行安全修复；不是用户入口。
 ---
+<!-- @feature F03 -->
 
 # Repair Core 内部工序
 

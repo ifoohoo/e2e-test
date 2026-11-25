@@ -2,6 +2,7 @@
   "$schema": "http://json-schema.org/draft-07/schema#",
   "$id": "e2e-test/binding-manifest/v1",
   "title": "BindingManifest",
+  "description": "提交句柄所锁定的上游文件与环境绑定清单，确保从预览生成到正式落盘期间输入无漂移。",
   "type": "object",
   "required": [
     "bindingId",
@@ -13,7 +14,10 @@
   ],
   "additionalProperties": false,
   "properties": {
-    "bindingId": { "type": "string", "minLength": 1 },
+    "bindingId": {
+      "type": "string",
+      "minLength": 1
+    },
     "planDigest": {
       "type": "string",
       "pattern": "^sha256:[a-f0-9]{64}$"
@@ -40,9 +44,18 @@
         ],
         "additionalProperties": false,
         "properties": {
-          "caseId": { "type": "string", "minLength": 1 },
-          "file": { "type": "string", "minLength": 1 },
-          "title": { "type": "string", "minLength": 1 },
+          "caseId": {
+            "type": "string",
+            "minLength": 1
+          },
+          "file": {
+            "type": "string",
+            "minLength": 1
+          },
+          "title": {
+            "type": "string",
+            "minLength": 1
+          },
           "fixtureDigest": {
             "type": "string",
             "pattern": "^sha256:[a-f0-9]{64}$"
@@ -54,7 +67,12 @@
         }
       }
     },
-    "claimScope": { "enum": ["IMPLEMENTED", "READY_TO_RUN"] },
+    "claimScope": {
+      "enum": [
+        "IMPLEMENTED",
+        "READY_TO_RUN"
+      ]
+    },
     "bindingDigest": {
       "type": "string",
       "pattern": "^sha256:[a-f0-9]{64}$"

@@ -1,5 +1,6 @@
 {
   "$id": "e2e-test/one-time-handle/v1",
+  "description": "通用一次性提交句柄基础契约，通过随机密钥摘要与单次消费状态防止重复提交或越权写入。",
   "type": "object",
   "required": [
     "handleId",

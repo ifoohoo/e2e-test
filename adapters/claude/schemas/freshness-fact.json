@@ -1,5 +1,6 @@
 {
   "$id": "e2e-test/freshness-fact/v1",
+  "description": "制品、代码绑定与运行证据的新鲜度核查事实记录，标识摘要一致（current）、陈旧（stale）或缺失（missing）。",
   "type": "object",
   "required": [
     "factId",

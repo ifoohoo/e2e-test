@@ -1,157 +1,109 @@
-# e2e-test
+# `e2e-test`
 
-实验性 E2E 测试专业技能族 — 框架中立的 E2E 规格编制、审阅、修复与 proof reconcile（证明调和）。
+框架中立的端到端（E2E）测试专业技能族——覆盖 E2E 候选路径筛选、八维规格编制、十二规则审阅、预览式安全修复、五状态证明对账，以及显式扩展绑定下的真实浏览器测试生成与执行。
 
 仓库地址：[github.com/ifoohoo/e2e-test](https://github.com/ifoohoo/e2e-test)
 
-## 状态
+## 当前版本与资格边界
 
-**正式版** — 规格内核（help/default/author/review/repair）为 stable，具备 CANDIDATE_QUALIFIED 资格。浏览器扩展（implement/execute）仍为 experimental。操作资格、方法前向资格与发布制品认证分别取证，互不推出。
+**正式版 `v0.2.2`** — 规格内核（`help` / `default` / `author` / `review` / `repair`）已进入稳定态并具备 `CANDIDATE_QUALIFIED` 资格；浏览器扩展（`implement` / `execute`）为实验性能力。操作资格、方法前向资格与发布制品认证分别独立取证，互不外推。
 
-- `e2e-test-help`：只读诊断入口，始终可用。
-- `e2e-test`、`e2e-test-author`、`e2e-test-review`、`e2e-test-repair`：stable；未绑定时 fail-closed；author/repair 默认只生成预览，必须由用户明确确认后使用一次性 handle 提交。
-- `e2e-test-implement`、`e2e-test-execute`：**实验性**浏览器扩展技能，未绑定时 fail-closed；需要显式 ExtensionBinding；默认 NOT_ENABLED。
-- `operationalQualification`（操作资格）：双宿主运行协议资格，沿用独立证据。
-- `methodForwardQualification`（方法前向资格）：真实双宿主方法试验完成前保持 `FORWARD_TRIALS_PENDING_CODEX`，不得冒充通过。
-- `releaseArtifactCertification`（发布制品认证）：尚未实施，显示为 `null`。
-- finding 能力以 `assets/finding-capability-manifest.json` 为准；E2E-F-002、E2E-F-006 和 E2E-F-010 为 implemented（通用语义 detector + 结构化 reviewer packet，不按 fixture 名称硬编码）。
-- 默认 **NOT_ENABLED**（未启用）：需要项目显式 binding 才能启用。
-- v0.2.1 是当前正式版。该版本以自包含 Ajv/TypeScript 运行时 bundle 补齐 Git marketplace 安装闭包，全新 Claude/Codex 安装不再依赖仓库本地 `node_modules`。Claude/Codex 统一 marketplace 已在前一正式版完成验证；v0.2.1 的发布后安装复验属于本次发布事务。Gate B 的 Registry 前置已冻结为 `agent-method-registry@0.2.2`（GitHub tag `agent-method-registry-v0.2.2`，commit `2d15ae574e122c5dfabf245680b5a8de628d27e4`，npm integrity `sha512-uQbsnVLBkm2yeEIHdtHu8NUjgDgheYvNF8wZfvHpCSk7pnmGWW93P31fPmer9IowWmh2f55I5FguxX4czbxrvg==`）。E2E Test Gate B 正式公共发布（RELEASE_ATTESTED）仍是后续独立事务。
-- `artifact.e2e-test.browser.implement` 和 `artifact.e2e-test.browser.execute` 在显式 ExtensionBinding 下实验性可调用；默认 NOT_ENABLED。
-- 不替代 `artifact-chain-assistant` 的通用 `e2e`。
+- `e2e-test-help`：只读诊断入口，始终可用，零项目写入、零外部调用。
+- `e2e-test`、`e2e-test-author`、`e2e-test-review`、`e2e-test-repair`：稳定内核服务，未绑定时立即失败关闭（`NOT_ENABLED`）；`author` 与 `repair` 默认只生成隔离预览，必须经用户确认后凭一次性句柄提交落盘。
+- `e2e-test-implement`、`e2e-test-execute`：**实验性**浏览器交付扩展（对应 `artifact.e2e-test.browser.implement` 与 `artifact.e2e-test.browser.execute`），默认 `NOT_ENABLED`，须项目显式配置 `ExtensionBinding` 后方可调用。
+- `operationalQualification`（操作资格）：双宿主运行协议资格，基于独立证据核验。
+- `methodForwardQualification`（方法前向资格）：在两个真实宿主完成全部未知需求盲评试验前如实保持 `FORWARD_TRIALS_PENDING_CODEX`，绝不冒充通过。
+- `releaseArtifactCertification`（发布制品认证）：尚未实施，固定报告为 `null`。
+- 审阅规则能力以 `assets/finding-capability-manifest.json` 为唯一事实源：`E2E-F-002`、`E2E-F-006` 与 `E2E-F-010` 为 `implemented`（基于八维矩阵的通用语义检测器 + 结构化审阅数据包，不按夹具名称硬编码）。
+- 注册表前置与分发：自 `v0.2.1` 起以自包含 Ajv 与 TypeScript 运行时 bundle 补齐 Git marketplace 安装闭包，全新 Claude Code / Codex 安装不再依赖仓库本地 `node_modules`；`v0.2.2` 统一多宿主清单描述口径、补齐 Codex 适配器插件清单、公开仓直接克隆安装命令与实验性浏览器扩展路由诊断。Gate B 注册表前置冻结为 `agent-method-registry@0.2.2`（GitHub 标签 `agent-method-registry-v0.2.2`，提交 `2d15ae574e122c5dfabf245680b5a8de628d27e4`，npm 完整性摘要 `sha512-uQbsnVLBkm2yeEIHdtHu8NUjgDgheYvNF8wZfvHpCSk7pnmGWW93P31fPmer9IowWmh2f55I5FguxX4czbxrvg==`）；Claude Code / Codex 统一 marketplace 已验证可用。Gate B 正式公共发布认证（`RELEASE_ATTESTED`）为后续独立事务。
+- 本技能族默认 `NOT_ENABLED`，不替代 `artifact-chain-assistant` 的通用 `e2e`。
 
 <!-- release-skill:capability:external-write-boundary -->
-> **当前发布边界：** v0.2.1 是当前正式版。规格内核
->（help/default/author/review/repair）为 stable，具备 CANDIDATE_QUALIFIED
-> 资格；Gate B RELEASE_ATTESTED 仍是后续独立事务。浏览器扩展
->（implement/execute）为 experimental，默认 NOT_ENABLED。方法前向资格仍为
-> FORWARD_TRIALS_PENDING_CODEX；发布制品认证为 `null`。本技能族默认
-> `NOT_ENABLED`（未启用），未绑定时 fail-closed。
+> **当前发布边界：** `v0.2.2` 是当前正式版。规格内核（`help`/`default`/`author`/`review`/`repair`）处于稳定态并具备 `CANDIDATE_QUALIFIED` 资格，`RELEASE_ATTESTED` 仍是后续独立事务；浏览器扩展（`implement`/`execute`）为实验性能力，默认 `NOT_ENABLED`。方法前向资格保持 `FORWARD_TRIALS_PENDING_CODEX`，`releaseArtifactCertification` 为 `null`。除只读帮助入口外，全族默认 `NOT_ENABLED`，未显式绑定时失败关闭。
 
 <!-- release-skill:capability:safe-first-command -->
-> **从这里开始：** 安全的只读入口是 `e2e-test-help` 诊断技能，用于查看当前
-> Gate B 状态与能力清单，不写文件、不触发外部操作。安装后请先运行
-> `e2e-test-help` 了解当前状态。其余服务（`e2e-test-author`、
-> `e2e-test-review`、`e2e-test-repair`）默认 `NOT_ENABLED`，需要项目显式
-> binding 后才能使用。
+> **安全起步：** 安装后请先调用只读诊断技能 `e2e-test-help`，查看版本、契约摘要、能力清单与三域资格状态，该入口不写入任何项目文件、不触发外部操作。业务服务（`e2e-test-author`、`e2e-test-review`、`e2e-test-repair`）默认 `NOT_ENABLED`，需按 [INSTALL.md](INSTALL.md) 完成项目显式绑定后启用。
 
-## 能做什么
+## 技能能力一览
 
 | 技能 | 输入 | 产出 |
-|------|------|------|
-| **e2e-test-author** | 业务需求 / PRD / scenario | E2E 规格三件套（artifact.e2e-test@1 制品 + 八维矩阵 + 制品包 manifest） |
-| **e2e-test-review** | 已有 E2E 规格制品 | 结构化审阅报告（findings、severity、repairability），覆盖 12 条规则 |
-| **e2e-test-repair** | 审阅报告中的 open finding | 修复后规格预览 + 重审结果 |
-| **e2e-test-implement**（实验性） | 已批准 E2E 规格 | Playwright 测试代码 |
-| **e2e-test-execute**（实验性） | 已实现 Playwright 测试 | 真实 Chromium 执行的 canonical result，以及 reporter/退出状态、截图或 trace 引用、网络审计、资源事实、浏览器身份与清理状态等结构化证据 |
+|---|---|---|
+| **e2e-test-author** | 业务需求 / PRD / 场景剧本 | E2E 规格三件套（`artifact.e2e-test@1` 制品 + 八维矩阵 + 制品包清单） |
+| **e2e-test-review** | 既有 E2E 规格制品 | 覆盖 12 条规则的结构化审阅报告（含问题定位、严重度与可修复性） |
+| **e2e-test-repair** | 审阅报告中的待修复问题 | 修复后规格预览 + 重审结论 |
+| **e2e-test-implement**（实验性） | 已批准 E2E 规格 | Playwright 测试代码（预览确认后提交） |
+| **e2e-test-execute**（实验性） | 已实现的 Playwright 测试 | 真实 Chromium 执行的规范结果（`canonical-result`），含报告与退出码、截图或轨迹引用、网络审计、资源事实、浏览器版本与清理收据 |
 
-### 规格内核与浏览器扩展
+### 规格内核与浏览器扩展职责分离
 
-**规格内核**（author / review / repair）完全在 E2E 规格制品上操作——不生成测试代码。它产出框架中立的规格，包含验证点、矩阵覆盖和 proof 声明。
+- **规格内核**（`author` / `review` / `repair`）只操作框架中立的 E2E 规格制品，不直接生成测试代码，聚焦跨边界候选筛选、八维矩阵设计、可观察判定标准与证明声明。
+- **浏览器扩展**（`implement` / `execute`）在显式 `ExtensionBinding` 下将批准后的规格转化为可运行的 Playwright 测试，并在真实 Chromium 中运行取证。执行前会复验冻结的浏览器版本与通道；隔离宿主通过操作系统网络边界阻断未授权外连，并以 cgroup/进程树严格限制时长、内存与子进程。任何策略、资源、证据或清理条件不满足时一律失败关闭，绝不把未执行或半途中断当作通过。
 
-**浏览器扩展**（implement / execute）将规格桥接到可运行的 Playwright 测试。在显式 `ExtensionBinding` 下：
-- `implement` 从已批准规格生成 Playwright 测试代码
-- `execute` 在真实 Chromium 浏览器中运行测试，返回 canonical result 与结构化证据
+### 端到端业务示例
 
-浏览器执行在运行前复验冻结的 browser channel/version；Docker 隔离宿主以操作系统级网络边界阻断非允许外连，并以 cgroup/进程树约束时长、内存和子进程。任何策略、资源、证据或清理条件不满足时都失败关闭，不把未执行或不完整执行记作通过。
+所有调用均在宿主（Claude Code、Codex 或 Google Antigravity）中通过自然语言触发技能完成：
 
-implement 和 execute 均为**实验性**功能，默认 `NOT_ENABLED`——需要显式 ExtensionBinding 配置。
-
-### 业务示例
-
-以下示例描述从需求到浏览器执行证据的完整流程。所有调用均通过宿主（Claude Code 或 Codex）的 skill 机制触发——不提供独立 CLI 命令。
-
-> **场景：电商下单流程**
-
-```
-用户（在 Claude Code 中）：
+```text
+用户（在 Claude Code 或 Codex 中）：
   "帮我为电商下单流程编制 E2E 测试规格"
-
-→ e2e-test-author 生成规格预览（零写入）：
-  - artifact.e2e-test@1 制品：包含验收标准、验证点、proof 声明
-  - 八维矩阵：覆盖 happy path、边界、中断恢复等维度
-  - 用户确认后提交，三件套落盘到指定 writeSet
+→ e2e-test-author 生成零写入预览：
+  - artifact.e2e-test@1 制品（验收条件、可观察判定标准与证明声明）
+  - 八维矩阵（覆盖正常主路径、异常边界与中断恢复）
+  - 用户确认后凭一次性句柄提交三件套至指定 writeSet
 
 用户：
   "审阅刚才生成的规格"
-
 → e2e-test-review 输出结构化审阅报告：
-  - E2E-F-004（只有 happy path）：severity=warning, repairable
-  - E2E-F-009（证据缺失）：severity=error, repairable
+  - E2E-F-004（高风险异常路径缺失）：可修复性 business-decision
+  - E2E-F-009（证据合同不足）：可修复性 safe-fix
 
 用户：
-  "修复这些 finding"
+  "修复可安全自动修复的问题"
+→ e2e-test-repair 输出零写入修复预览与重审结论，确认后落盘
 
-→ e2e-test-repair 生成修复预览（零写入）：
-  - 补充边界场景、补全 proof 声明
-  - 用户确认后提交修复制品
-
-用户（需要 ExtensionBinding 已配置）：
-  "从批准的规格生成 Playwright 代码并在浏览器中执行"
-
-→ e2e-test-implement 生成 Playwright 测试代码（预览→确认→提交）
-→ e2e-test-execute 在真实 Chromium 中运行测试，返回：
-  - canonical result（通过/失败/超时）
-  - Playwright reporter、退出状态、截图或 trace 引用
-  - 网络审计、资源事实、浏览器版本和清理状态
+用户（已配置显式 ExtensionBinding）：
+  "从已批准规格生成 Playwright 代码并在浏览器中执行"
+→ e2e-test-implement 预览并提交 Playwright 测试代码
+→ e2e-test-execute 在真实 Chromium 中执行，返回规范结果、报告/退出码、截图或轨迹引用、网络审计、资源事实、浏览器版本与清理状态
 ```
 
-> **注意**：implement/execute 为实验性功能，需要显式 ExtensionBinding，默认 NOT_ENABLED。其余三个服务（author/review/repair）同样需要项目显式 binding 才能启用。
+## 安装与快速诊断
 
-## 安装
-
-目前不支持通过 npm 安装，本插件仅通过统一插件市场分发。请使用下方 Claude Code 或 Codex 市场命令完成安装。
-
-从统一市场 `ifoohoo/artifact-skill-set` 安装：
+本插件通过统一插件市场 `ifoohoo/artifact-skill-set` 分发（不支持直接 `npm install`）：
 
 ```bash
-# Claude Code — 从市场安装
+# Claude Code — 从统一市场安装
 claude plugin marketplace add ifoohoo/artifact-skill-set
 claude plugin install e2e-test@artifact-skill-set
 
-# Codex — 从市场安装
+# Codex — 从统一市场安装
 codex plugin marketplace add ifoohoo/artifact-skill-set --ref main
 codex plugin add e2e-test@artifact-skill-set
+
+# Google Antigravity — 克隆公开仓库后直接复制仓库目录作为全局插件包
+git clone https://github.com/ifoohoo/e2e-test.git
+mkdir -p ~/.gemini/config/plugins
+cp -R e2e-test ~/.gemini/config/plugins/e2e-test
 ```
 
-详细安装说明请参见 [INSTALL.md](INSTALL.md)。
-
-## 快速开始
+安装完成后，先运行只读诊断核查状态（详见 [INSTALL.md](INSTALL.md)）：
 
 ```bash
-# 查看安装、合同、能力与三种资格状态
+# 在插件目录查看完整机器状态
 node scripts/gate-status.mjs --json
-```
 
-## 最小示例
-
-安装后，运行只读诊断查看当前 Gate B 状态与能力清单。该操作不写文件、不触发外部动作。
-
-```bash
-# 运行 e2e-test-help 诊断（只读，安全的第一步）
+# 或在宿主会话中直接调用只读诊断技能
 e2e-test-help
 ```
 
-`e2e-test-help` 是唯一始终可用的入口。其余服务（`e2e-test-author`、`e2e-test-review`、`e2e-test-repair`）默认 `NOT_ENABLED`，需要在项目中显式 binding 后才能启用——详见 [INSTALL.md](INSTALL.md) 的绑定说明。
+## 常见状态解读
 
-## 故障诊断
+- **`NOT_ENABLED`（失败关闭）**：未在目标项目中配置显式绑定时的预期保护行为；按 [INSTALL.md](INSTALL.md) 完成绑定后即可启用对应服务。
+- **`CANDIDATE_QUALIFIED` 与 `FORWARD_TRIALS_PENDING_CODEX`**：代表规格内核已通过操作资格验证、未知需求双宿主盲评待完成，属于如实披露的阶段状态，并非运行故障。
+- **`GATE_FAILED` / `PARTIAL`**：表示存在需要人工排查的门禁或证据异常，请检查 `e2e-test-help` 诊断输出，严禁手工修改 `conformance/` 下的认证证据文件。
 
-常见故障形态与含义：
+## 架构契约与许可证
 
-- **NOT_ENABLED（fail-closed）**：如果服务在未绑定时失败并返回 `NOT_ENABLED`，这是预期行为——`e2e-test-author`、`e2e-test-review`、`e2e-test-repair` 需要项目显式 binding。请按 INSTALL.md 完成绑定后重试。
-- **Gate B 候选状态**：`e2e-test-help` 会如实报告当前资格状态。如果显示 `CANDIDATE_QUALIFIED`（非 `RELEASE_ATTESTED`）或方法前向资格为 `FORWARD_TRIALS_PENDING_CODEX`，这些是当前阶段的已知状态，不是错误。
-- **如果服务执行失败**：先查看 `e2e-test-help` 诊断输出与 conformance / behavior-qualification 证据状态；门禁与 attestation 文件不得手工篡改。
-- **GATE_FAILED / PARTIAL**：门禁结果码表示需要人工介入排查，不得自动覆盖或篡改证据制品。
-
-## 架构
-
-本技能族遵守 `artifact-chain-assistant` 定义的 E2E Test Skill Family API（技能族 API）：
-
-- 符合 Artifact Contract（制品契约）`artifact.e2e-test@1`
-- 实现 Family API（技能族 API）`artifact.e2e-test-family@1`
-- 默认整族原子绑定（无 mixSafe 混绑）
-- 生命周期：independent / stable（核心）；experimental（浏览器扩展）
-
-## 许可证
-
-Apache-2.0，详见 `LICENSE` 与 `NOTICE`。
+- 遵循制品契约 `artifact.e2e-test@1`（`artifact-graph`），实现技能族 API `artifact.e2e-test-family@1`（`artifact-chain-assistant`）。
+- 默认整族原子绑定（未通过互操作套件前不开启混绑）；内核稳定、浏览器扩展实验性。
+- 采用 Apache-2.0 许可证，详见 `LICENSE` 与 `NOTICE`。

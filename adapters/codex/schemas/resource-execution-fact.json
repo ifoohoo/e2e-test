@@ -1,5 +1,6 @@
 {
   "$id": "e2e-test/resource-execution-fact/v1",
+  "description": "测试进程组与浏览器实例的资源执行事实记录，包含真实 Chromium 版本、进程树/cgroup 归属与回收证明。",
   "type": "object",
   "required": [
     "factId",

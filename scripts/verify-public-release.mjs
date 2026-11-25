@@ -1,4 +1,5 @@
 #!/usr/bin/env node
+// @feature F06
 
 /**
  * verify-public-release.mjs
