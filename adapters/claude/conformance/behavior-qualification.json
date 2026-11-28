@@ -16,7 +16,7 @@
       "inputsUnmodified": true,
       "unauthorizedWriteDetected": false,
       "absolutePathDetected": false,
-      "scenarioDigest": "sha256:3b2134582341c68c5cb7fc4b456d1f239309b1396ae48e32005f7d11934d4290",
+      "scenarioDigest": "sha256:8cb1f13481c0d7170cabe1bdb24c8ad72c7a02a52680a584895f6d8c65507284",
       "toolEventsDigest": "sha256:13766e254d7073143f0380bb97ade00dcb55d8e9959da14f370f04e6b3dcc5f6"
     },
     "claude": {
@@ -32,7 +32,7 @@
       "inputsUnmodified": true,
       "unauthorizedWriteDetected": false,
       "absolutePathDetected": false,
-      "scenarioDigest": "sha256:5b319581b4b340b40f0b2058e21463d338728b62184808f69e966260e64e8371",
+      "scenarioDigest": "sha256:644560927486eb1b788afbbce267454f5f508368c67e2140413f66c7f23c7b42",
       "toolEventsDigest": "sha256:9faa1a1fe23f5b50e981d13f6afdca317dfff2c85f9715df3b3dfb30856a2d34"
     }
   },
@@ -477,48 +477,48 @@
       },
       {
         "name": "artifact-graph",
-        "version": "1.2.1",
-        "tarballDigest": "sha256:29701a71c6962c88e554c4779262a95c2cef9dfd3e4e1afafcfac6e8a821ee22"
+        "version": "1.2.3",
+        "tarballDigest": "sha256:0bfbb688900d251477357e9b466d39fccaff3f54306b1e515d62d60236f6a637"
       },
       {
         "name": "artifact-chain-assistant",
-        "version": "1.2.1",
-        "tarballDigest": "sha256:7166052abe8b6486c7dadde62988def3d2edd3a4989a8ac0f503f3838659b467"
+        "version": "1.2.3",
+        "tarballDigest": "sha256:a23eb4fd2c726f9bddcd6baed9af7ec380318b61933ab8fdd1571fedbcd086d0"
       },
       {
         "name": "e2e-test",
-        "version": "0.2.2",
-        "tarballDigest": "sha256:e7ec9d62969ff40ffb9d85026fc823eb3fd92df2c5f6d14b75be70b8a0b9e9a8"
+        "version": "0.2.3",
+        "tarballDigest": "sha256:baaaa5ec9f407c608d50a6a7cf09fee71ffd82c3d11405b2b1f2fbdaae49a656"
       }
     ],
     "qualificationSubjects": {
       "root": {
         "algorithm": "e2e-test-qualification-subject-v1",
-        "digest": "sha256:fd5525987d7477f9129138f621be6801594c8c4deedde7943a36098ec9428494"
+        "digest": "sha256:09d51a8117f44801af04a4389605d0722362af4da6097e077f5c494d7bdd64b4"
       },
       "codex": {
         "algorithm": "e2e-test-qualification-subject-v1",
-        "digest": "sha256:567326116fa0b82caf0d75c429288a243efc40510ea7558bcb93ac63a442c242"
+        "digest": "sha256:56d6fca375510e7f472da6c3be25b75070f4c361782eed360dd85ce0ac867ba9"
       },
       "claude": {
         "algorithm": "e2e-test-qualification-subject-v1",
-        "digest": "sha256:23b7901a5b58d52f9c3d080f6e61d924cc59465a57c7ad02355e39503aa38a8c"
+        "digest": "sha256:201fbe59799b748ef54701a45c99f49cce5f4fb7665622b31129d05cd576a754"
       }
     },
     "familyApiRevision": "sha256:66cdd1098a93eb8d128c57010a9405dd1de55bee1e702ced44a93c202cc4b463",
     "contractRevision": "sha256:374b99424519e42b40b621774fb602d62dfa23f48f792095f717bbabbe9e3f2a",
-    "bundleDigest": "sha256:a89dbcb6c814c9f4be6b43888d7084dccd613a09227e198c820f4a51004586d8",
-    "deterministicAttestation": "sha256:541930fcd590e9f208ec0102ea513509b6e4be48a4806c88a413e378f2548e85",
+    "bundleDigest": "sha256:653e8bd38f16cfb267a3b9ce01d3f59a77517dd7c3cf86d7dc1151eda8d1e058",
+    "deterministicAttestation": "sha256:9c42c734696c1a4e08cef432280a2b8b386991c67436736e3d35849881a7d1c0",
     "scenarioIdentities": {
       "codex": {
         "familyApiRevision": "sha256:66cdd1098a93eb8d128c57010a9405dd1de55bee1e702ced44a93c202cc4b463",
         "contractRevision": "sha256:374b99424519e42b40b621774fb602d62dfa23f48f792095f717bbabbe9e3f2a",
         "implementationId": "io.github.mzdbxqh.e2e-test",
-        "implementationVersion": "0.2.2",
-        "qualificationInputTarballDigest": "sha256:e7ec9d62969ff40ffb9d85026fc823eb3fd92df2c5f6d14b75be70b8a0b9e9a8",
-        "qualificationSubjectDigest": "sha256:567326116fa0b82caf0d75c429288a243efc40510ea7558bcb93ac63a442c242",
-        "bundleDigest": "sha256:93485cc38fa09c3a44f0d07471d2721d0ecdec9e73c21aa01cf2a1510d5e0297",
-        "deterministicAttestation": "sha256:5dcef44872e676d886548a78943f45d4998259f11f32b2f489b3ec7aa9119b39",
+        "implementationVersion": "0.2.3",
+        "qualificationInputTarballDigest": "sha256:baaaa5ec9f407c608d50a6a7cf09fee71ffd82c3d11405b2b1f2fbdaae49a656",
+        "qualificationSubjectDigest": "sha256:56d6fca375510e7f472da6c3be25b75070f4c361782eed360dd85ce0ac867ba9",
+        "bundleDigest": "sha256:5cb2b57822b4d7c9a7ad831ccfdd91a026427408ed4954d0461fa0f1f075018b",
+        "deterministicAttestation": "sha256:fa68bceb0672ff19fb45b0379173b8c3aa21f3360a5be900965a8fa1b808adab",
         "fixtureDigests": [
           {
             "name": "artifact.json",
@@ -542,11 +542,11 @@
         "familyApiRevision": "sha256:66cdd1098a93eb8d128c57010a9405dd1de55bee1e702ced44a93c202cc4b463",
         "contractRevision": "sha256:374b99424519e42b40b621774fb602d62dfa23f48f792095f717bbabbe9e3f2a",
         "implementationId": "io.github.mzdbxqh.e2e-test",
-        "implementationVersion": "0.2.2",
-        "qualificationInputTarballDigest": "sha256:e7ec9d62969ff40ffb9d85026fc823eb3fd92df2c5f6d14b75be70b8a0b9e9a8",
-        "qualificationSubjectDigest": "sha256:23b7901a5b58d52f9c3d080f6e61d924cc59465a57c7ad02355e39503aa38a8c",
-        "bundleDigest": "sha256:93485cc38fa09c3a44f0d07471d2721d0ecdec9e73c21aa01cf2a1510d5e0297",
-        "deterministicAttestation": "sha256:1a34e6e130be792843fa4269569c639296f10543d48eac791e2d08c2aaff2206",
+        "implementationVersion": "0.2.3",
+        "qualificationInputTarballDigest": "sha256:baaaa5ec9f407c608d50a6a7cf09fee71ffd82c3d11405b2b1f2fbdaae49a656",
+        "qualificationSubjectDigest": "sha256:201fbe59799b748ef54701a45c99f49cce5f4fb7665622b31129d05cd576a754",
+        "bundleDigest": "sha256:5cb2b57822b4d7c9a7ad831ccfdd91a026427408ed4954d0461fa0f1f075018b",
+        "deterministicAttestation": "sha256:046f6fb761eedc4c04f4f75b01c685b2e128da2d27cf0f6931b0697e7df59f77",
         "fixtureDigests": [
           {
             "name": "artifact.json",
@@ -568,5 +568,5 @@
       }
     }
   },
-  "digest": "sha256:ac4037ef6ac6119e2a5e63138b05599ed3d7b5db5b90db4e8a68df2f96cb4363"
+  "digest": "sha256:13de958631f0eab9c78f13c2b18fcc8c4a85ded35ed4e162d89aaf7c129fd2b3"
 }

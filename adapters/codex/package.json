@@ -1,6 +1,6 @@
 {
   "name": "e2e-test",
-  "version": "0.2.2",
+  "version": "0.2.3",
   "description": "E2E 测试专业技能族 — 框架中立的端到端测试规格编制、审阅、修复与证明对账；核心稳定，浏览器扩展实验性，默认 NOT_ENABLED。",
   "type": "module",
   "license": "Apache-2.0",
