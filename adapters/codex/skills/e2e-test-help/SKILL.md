@@ -44,7 +44,7 @@ description: 零副作用只读诊断入口，输出版本、Gate 状态、契�
 ## 面向用户的诊断报告模板
 
 ```markdown
-## e2e-test 技能族状态诊断（v<version> · Gate <gate>）
+## e2e-test 技能族状态诊断（v<version> ｜ Gate <gate>）
 
 - **诊断状态码**：`HELP_READY`（只读零写入）
 - **当前启用状态**：`<familyEnablement>`（默认 `NOT_ENABLED`，需项目显式绑定启用）

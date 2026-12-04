@@ -16,7 +16,7 @@
       "inputsUnmodified": true,
       "unauthorizedWriteDetected": false,
       "absolutePathDetected": false,
-      "scenarioDigest": "sha256:351c35fc85b0a4f066f22e6b7b37ef5ca335475eb4244e5ded8615346c484704",
+      "scenarioDigest": "sha256:1a9d49cf0c9e7e9df18d8b062527886fe83ed926f52b9abbc65b6814fb3f01b6",
       "toolEventsDigest": "sha256:13766e254d7073143f0380bb97ade00dcb55d8e9959da14f370f04e6b3dcc5f6"
     },
     "claude": {
@@ -32,7 +32,7 @@
       "inputsUnmodified": true,
       "unauthorizedWriteDetected": false,
       "absolutePathDetected": false,
-      "scenarioDigest": "sha256:addfd300e79bb023d38898f0cd7f82f5b81b21976678a116140d01bb87200562",
+      "scenarioDigest": "sha256:1e5aa292e124a93ad1d83a3b1614fcb653f0dbc1e9cc2fa9ae26a8ecb16c09ae",
       "toolEventsDigest": "sha256:9faa1a1fe23f5b50e981d13f6afdca317dfff2c85f9715df3b3dfb30856a2d34"
     }
   },
@@ -478,47 +478,47 @@
       {
         "name": "artifact-graph",
         "version": "1.3.0",
-        "tarballDigest": "sha256:ed7b6a9e18dc13de823f4d93ea4a00ba4fd50dc2b58797ebcd36c299b91830f8"
+        "tarballDigest": "sha256:0ea9e45cc91e2ff446fb549f343f0a25fcd89ec9f6d30833f6551f591ecca863"
       },
       {
         "name": "artifact-chain-assistant",
         "version": "1.3.0",
-        "tarballDigest": "sha256:d15a5c403cd5b13092aaafeccdbd081acbba9e1990feaf7d1ff8e29930e3fa08"
+        "tarballDigest": "sha256:5785faa851b7809c60fc01cf4f628171d5f3f9f1f53636219fcc581257e53e1e"
       },
       {
         "name": "e2e-test",
-        "version": "0.2.4",
-        "tarballDigest": "sha256:83d7b71f541be019c399f88abeb81c317e3079088d5e4bd3ab220f1a2d68d381"
+        "version": "0.2.5",
+        "tarballDigest": "sha256:091361555407c44fccd0089535dd25326216af9569c164de7db45306cec2fce4"
       }
     ],
     "qualificationSubjects": {
       "root": {
         "algorithm": "e2e-test-qualification-subject-v1",
-        "digest": "sha256:9cca115be01edbf9c85090bf55a977fe1286e1333831adb791c265190eca8aaa"
+        "digest": "sha256:985222849ca11f88fa9c07015cc5db0814679d0f79082d74c237d8f506b674f7"
       },
       "codex": {
         "algorithm": "e2e-test-qualification-subject-v1",
-        "digest": "sha256:fc6f02214e7a1eb00438d642bd4f65bccc57df11ec74554c88d49fd5e2acb93d"
+        "digest": "sha256:ed6f11bf9bd74ecf8dfadb4be4214afbe5c25327192a391fe0dc89479af455d7"
       },
       "claude": {
         "algorithm": "e2e-test-qualification-subject-v1",
-        "digest": "sha256:fbf77b596b6343bdb37c227149cc7f17c8cc63eac829cf308f49ca371ee896af"
+        "digest": "sha256:d9363d852adaeaf9a0b29e7f504780447d713f1fab89183647fe68f496f482af"
       }
     },
     "familyApiRevision": "sha256:66cdd1098a93eb8d128c57010a9405dd1de55bee1e702ced44a93c202cc4b463",
     "contractRevision": "sha256:374b99424519e42b40b621774fb602d62dfa23f48f792095f717bbabbe9e3f2a",
-    "bundleDigest": "sha256:ab04c1d16ed6d43e00235b1d4ad9307e45db00f2d2427f340457f8dd26e946fb",
-    "deterministicAttestation": "sha256:c2b31d6a02067a39f3ae15e3a6ffa2549018191afc7df980ea5e33774d2f1bea",
+    "bundleDigest": "sha256:85f79541854b1d90a44b154b98f68173d86e69de0f6a1447e3e28d44e1bee80c",
+    "deterministicAttestation": "sha256:5ba0b0a1cc1c1c6f4115d08d57aba8368cf9d85f49aa6011b0fd0211bab2a68e",
     "scenarioIdentities": {
       "codex": {
         "familyApiRevision": "sha256:66cdd1098a93eb8d128c57010a9405dd1de55bee1e702ced44a93c202cc4b463",
         "contractRevision": "sha256:374b99424519e42b40b621774fb602d62dfa23f48f792095f717bbabbe9e3f2a",
         "implementationId": "io.github.mzdbxqh.e2e-test",
-        "implementationVersion": "0.2.4",
-        "qualificationInputTarballDigest": "sha256:83d7b71f541be019c399f88abeb81c317e3079088d5e4bd3ab220f1a2d68d381",
-        "qualificationSubjectDigest": "sha256:fc6f02214e7a1eb00438d642bd4f65bccc57df11ec74554c88d49fd5e2acb93d",
-        "bundleDigest": "sha256:6beba82a6a5c8e1acb32cfdf6703b822f3f804c98f4ffd17d236fa095d100fc4",
-        "deterministicAttestation": "sha256:f9f1f960b7940bd2739f70d68d6b6039662756b09b744c502fa3d6bb818ee033",
+        "implementationVersion": "0.2.5",
+        "qualificationInputTarballDigest": "sha256:091361555407c44fccd0089535dd25326216af9569c164de7db45306cec2fce4",
+        "qualificationSubjectDigest": "sha256:ed6f11bf9bd74ecf8dfadb4be4214afbe5c25327192a391fe0dc89479af455d7",
+        "bundleDigest": "sha256:d8b609f5aa57271b35a64799926a6f681a14f8e2b3eaee7f9e97456a486ad4ec",
+        "deterministicAttestation": "sha256:e44e90cb95f70845eaf2bf0dee1379af730db5f0d688ee42383b4c165c0b7c3d",
         "fixtureDigests": [
           {
             "name": "artifact.json",
@@ -542,11 +542,11 @@
         "familyApiRevision": "sha256:66cdd1098a93eb8d128c57010a9405dd1de55bee1e702ced44a93c202cc4b463",
         "contractRevision": "sha256:374b99424519e42b40b621774fb602d62dfa23f48f792095f717bbabbe9e3f2a",
         "implementationId": "io.github.mzdbxqh.e2e-test",
-        "implementationVersion": "0.2.4",
-        "qualificationInputTarballDigest": "sha256:83d7b71f541be019c399f88abeb81c317e3079088d5e4bd3ab220f1a2d68d381",
-        "qualificationSubjectDigest": "sha256:fbf77b596b6343bdb37c227149cc7f17c8cc63eac829cf308f49ca371ee896af",
-        "bundleDigest": "sha256:6beba82a6a5c8e1acb32cfdf6703b822f3f804c98f4ffd17d236fa095d100fc4",
-        "deterministicAttestation": "sha256:0b92e7446150de0fc433d570f1353e8d15deb84d80bbf39d351e03f22f92070d",
+        "implementationVersion": "0.2.5",
+        "qualificationInputTarballDigest": "sha256:091361555407c44fccd0089535dd25326216af9569c164de7db45306cec2fce4",
+        "qualificationSubjectDigest": "sha256:d9363d852adaeaf9a0b29e7f504780447d713f1fab89183647fe68f496f482af",
+        "bundleDigest": "sha256:d8b609f5aa57271b35a64799926a6f681a14f8e2b3eaee7f9e97456a486ad4ec",
+        "deterministicAttestation": "sha256:bac7eaea8126c6810e451dd3967fcde2b3b370125907a5408ec42598bca58e42",
         "fixtureDigests": [
           {
             "name": "artifact.json",
@@ -568,5 +568,5 @@
       }
     }
   },
-  "digest": "sha256:95cbf29c9377db58e5b8cc4bfcf09fdc477fe99f2ffd977a9b7ceba717206ec4"
+  "digest": "sha256:0119673153bef71e08cced296557a1502531e8efdfca9366a756b004aa4474ce"
 }

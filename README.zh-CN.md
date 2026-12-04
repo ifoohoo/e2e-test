@@ -6,7 +6,7 @@
 
 ## 当前版本与资格边界
 
-**正式版 `v0.2.4`** — 规格内核（`help` / `default` / `author` / `review` / `repair`）已进入稳定态并具备 `CANDIDATE_QUALIFIED` 资格；浏览器扩展（`implement` / `execute`）为实验性能力。操作资格、方法前向资格与发布制品认证分别独立取证，互不外推。
+**正式版 `v0.2.5`** — 规格内核（`help` / `default` / `author` / `review` / `repair`）已进入稳定态并具备 `CANDIDATE_QUALIFIED` 资格；浏览器扩展（`implement` / `execute`）为实验性能力。操作资格、方法前向资格与发布制品认证分别独立取证，互不外推。
 
 - `e2e-test-help`：只读诊断入口，始终可用，零项目写入、零外部调用。
 - `e2e-test`、`e2e-test-author`、`e2e-test-review`、`e2e-test-repair`：稳定内核服务，未绑定时立即失败关闭（`NOT_ENABLED`）；`author` 与 `repair` 默认只生成隔离预览，必须经用户确认后凭一次性句柄提交落盘。
@@ -19,7 +19,7 @@
 - 本技能族默认 `NOT_ENABLED`，不替代 `artifact-chain-assistant` 的通用 `e2e`。
 
 <!-- release-skill:capability:external-write-boundary -->
-> **当前发布边界：** `v0.2.4` 是当前正式版。规格内核（`help`/`default`/`author`/`review`/`repair`）处于稳定态并具备 `CANDIDATE_QUALIFIED` 资格，`RELEASE_ATTESTED` 仍是后续独立事务；浏览器扩展（`implement`/`execute`）为实验性能力，默认 `NOT_ENABLED`。方法前向资格保持 `FORWARD_TRIALS_PENDING_CODEX`，`releaseArtifactCertification` 为 `null`。除只读帮助入口外，全族默认 `NOT_ENABLED`，未显式绑定时失败关闭。
+> **当前发布边界：** `v0.2.5` 是当前正式版。规格内核（`help`/`default`/`author`/`review`/`repair`）处于稳定态并具备 `CANDIDATE_QUALIFIED` 资格，`RELEASE_ATTESTED` 仍是后续独立事务；浏览器扩展（`implement`/`execute`）为实验性能力，默认 `NOT_ENABLED`。方法前向资格保持 `FORWARD_TRIALS_PENDING_CODEX`，`releaseArtifactCertification` 为 `null`。除只读帮助入口外，全族默认 `NOT_ENABLED`，未显式绑定时失败关闭。
 
 <!-- release-skill:capability:safe-first-command -->
 > **安全起步：** 安装后请先调用只读诊断技能 `e2e-test-help`，查看版本、契约摘要、能力清单与三域资格状态，该入口不写入任何项目文件、不触发外部操作。业务服务（`e2e-test-author`、`e2e-test-review`、`e2e-test-repair`）默认 `NOT_ENABLED`，需按 [INSTALL.md](INSTALL.md) 完成项目显式绑定后启用。

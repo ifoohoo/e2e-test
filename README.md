@@ -6,7 +6,7 @@ Repository: [github.com/ifoohoo/e2e-test](https://github.com/ifoohoo/e2e-test) |
 
 ## Current Status and Qualification Boundary
 
-**Stable `v0.2.4`** — the specification kernel (`help` / `default` / `author` / `review` / `repair`) is stable with `CANDIDATE_QUALIFIED` qualification, while the browser extension (`implement` / `execute`) remains experimental. Operational, method-forward, and release-artifact qualifications are independent evidence domains and never imply one another.
+**Stable `v0.2.5`** — the specification kernel (`help` / `default` / `author` / `review` / `repair`) is stable with `CANDIDATE_QUALIFIED` qualification, while the browser extension (`implement` / `execute`) remains experimental. Operational, method-forward, and release-artifact qualifications are independent evidence domains and never imply one another.
 
 - `e2e-test-help`: Always-available read-only diagnostic skill with zero project writes and zero external side effects.
 - `e2e-test`, `e2e-test-author`, `e2e-test-review`, `e2e-test-repair`: Stable kernel services that fail closed (`NOT_ENABLED`) without explicit project binding; `author` and `repair` produce isolated previews first and commit only after explicit user confirmation with a one-time handle.
@@ -17,7 +17,7 @@ Repository: [github.com/ifoohoo/e2e-test](https://github.com/ifoohoo/e2e-test) |
 - Defaults to `NOT_ENABLED` and does not replace the generic `e2e` capability in `artifact-chain-assistant`.
 
 <!-- release-skill:capability:external-write-boundary -->
-> **Current boundary:** `v0.2.4` is the current stable release. The specification kernel (`help`/`default`/`author`/`review`/`repair`) is stable with `CANDIDATE_QUALIFIED` qualification; Gate B `RELEASE_ATTESTED` remains a separate subsequent milestone. The browser extension (`implement`/`execute`) is experimental and defaults to `NOT_ENABLED`. Method-forward qualification remains `FORWARD_TRIALS_PENDING_CODEX`; release-artifact certification is `null`. Every non-help service defaults to `NOT_ENABLED` and fails closed without explicit project binding.
+> **Current boundary:** `v0.2.5` is the current stable release. The specification kernel (`help`/`default`/`author`/`review`/`repair`) is stable with `CANDIDATE_QUALIFIED` qualification; Gate B `RELEASE_ATTESTED` remains a separate subsequent milestone. The browser extension (`implement`/`execute`) is experimental and defaults to `NOT_ENABLED`. Method-forward qualification remains `FORWARD_TRIALS_PENDING_CODEX`; release-artifact certification is `null`. Every non-help service defaults to `NOT_ENABLED` and fails closed without explicit project binding.
 
 <!-- release-skill:capability:safe-first-command -->
 > **Start here:** run the read-only `e2e-test-help` diagnostic skill first after installation. It inspects current Gate B status, contract digests, and capabilities without writing files or triggering external actions. Business services (`e2e-test-author`, `e2e-test-review`, `e2e-test-repair`) default to `NOT_ENABLED` and require explicit project binding per [INSTALL.md](INSTALL.md).

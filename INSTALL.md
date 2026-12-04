@@ -9,7 +9,7 @@
 - **目标宿主**：Claude Code、Codex 或 Google Antigravity
 - **按需同级依赖**（启用完整业务服务时使用）：
   - `agent-method-registry >= 0.2.0`（Gate B 锁定验证版本为 `0.2.2`）
-  - `artifact-graph >= 0.6.1`
+  - `artifact-graph >= 1.2.2`
 
 ## 从统一插件市场安装（推荐）
 
